@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="8" viewBox="0 0 32 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="TrafficLights" clip-path="url(#clip0_0_18)">
+<circle id="close" cx="4" cy="4" r="3.75" fill="#FF5F57" stroke-width="0.5" stroke="#E0443E"/>
+<circle id="minimize" cx="16" cy="4" r="3.75" fill="#FEBC2E" stroke-width="0.5" stroke="#DEA123"/>
+<circle id="zoom" cx="28" cy="4" r="3.75" fill="#28C840" stroke-width="0.5" stroke="#1AAB29"/>
+</g>
+<defs>
+<clipPath id="clip0_0_18">
+<rect width="32" height="8" fill="white"/>
+</clipPath>
+</defs>
+</svg>
