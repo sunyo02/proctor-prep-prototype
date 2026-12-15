@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>응시 준비 프로토타입</title>
+<title>온라인 응시 준비 흐름</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <style>
 /* ===== 토큰: 피그마 「[디자인] 부정행위방지 · 라이트」 변수 (Proctor / Color, Proctor / Accent) ===== */
@@ -482,35 +482,44 @@ button.rp-tile.on:hover{background:#3352CC}
 .s3-spk{display:flex;flex-direction:column;align-items:center;gap:20px;padding:22px 24px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:16px}
 .s3-spk .ic84{position:relative;width:84px;height:84px;border-radius:52px;background:var(--accent-subtle);display:grid;place-items:center}
 .s3-spk .ic84 img{width:40px;height:40px}
-.s3-spk .ic84::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);opacity:0}
-.s3-spk.play .ic84::after{animation:sndRipple 1s var(--ease-out) infinite}
+.s3-spk .ic84 .ring{position:absolute;inset:0;width:84px;height:84px;transform:rotate(-90deg)}
+.s3-spk .ic84 .ring circle{fill:none;stroke-width:2.5}
+.s3-spk .ic84 .ring .tr{stroke:var(--border-default)}
+.s3-spk .ic84 .ring .pr{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:256.04;stroke-dashoffset:256.04;opacity:0}
+.s3-spk.play .ic84 .ring .pr{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset 3s linear}
+.s3-spk.done .ic84 .ring .pr{opacity:1;stroke-dashoffset:0}
 @keyframes sndRipple{0%{opacity:.5;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
 .s3-spk .tt{display:flex;flex-direction:column;align-items:center;gap:16px}
 .s3-spk .tt b{font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.15px}
-.s3-bars{display:flex;align-items:center;gap:4px;height:34px}
-.s3-bars i{width:4px;border-radius:2px;background:var(--accent);height:var(--h);transition:height .1s}
-.s3-spk.play .s3-bars i{animation:sndBar .5s ease-in-out infinite alternate;animation-delay:calc(var(--n) * -70ms)}
-@keyframes sndBar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 
-/* S4 확인음 */
+/* S4 확인음 방향 고르기 */
 .s4-tones{display:flex;gap:12px}
-.s4-tone{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 16px 22px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:16px;transition:border-color .3s,box-shadow .3s}
-.s4-tone .ic{position:relative;width:72px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--accent-subtle);transition:background .3s}
-.s4-tone .ic img{width:32px;height:32px}
-.s4-tone .ic img.ck{width:30px;height:30px;display:none}
+.s4-tone{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 16px 22px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:16px;font:inherit;color:inherit;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .12s}
+.s4-tone:hover{border-color:var(--accent-border);box-shadow:0 4px 14px rgba(23,26,33,.06)}
+.s4-tone:active{transform:scale(.985)}
+.s4-tone:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.s4-tones.lock .s4-tone{cursor:default;pointer-events:none}
+.s4-tone .ic{position:relative;width:72px;height:72px;border-radius:36px;display:grid;place-items:center;background:var(--accent-subtle);transition:background .25s}
+.s4-tone .ic img{width:30px;height:30px}
+.s4-tone .ic .x{display:none;font-size:28px;line-height:1;font-weight:600;color:#fff}
 .s4-tone b{font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.16px}
-.s4-tone small{font-size:13px;line-height:18px;font-weight:500;letter-spacing:-.13px;color:var(--text-tertiary)}
-.s4-tone.play{border:2px solid var(--accent);padding:25px 15px 21px}
-.s4-tone.play small{color:var(--accent)}
-.s4-tone.play .ic::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:sndRipple 1s var(--ease-out) infinite}
-.s4-tone.ok .ic{background:var(--accent-subtle)}
-.s4-tone.ok .ic img.sp{display:none}
-.s4-tone.ok .ic img.ck{display:block;animation:sndPop .45s var(--ease-rise)}
-.s4-tone.ok small{color:var(--core-accent)}
+.s4-tone small{font-size:13px;line-height:18px;font-weight:500;letter-spacing:-.13px;color:var(--text-secondary)}
+.s4-tone.ok,.s4-tone.no{border-width:2px;padding:25px 15px 21px}
+.s4-tone.ok{border-color:var(--accent)}
+.s4-tone.ok small{color:var(--accent)}
+.s4-tone.ok .ic{background:var(--accent)}
+.s4-tone.ok .ic img{filter:brightness(0) invert(1);animation:sndPop .45s var(--ease-rise)}
+.s4-tone.no{border-color:var(--danger);animation:s4Shake .4s var(--ease-out)}
+.s4-tone.no small{color:var(--danger)}
+.s4-tone.no .ic{background:var(--danger)}
+.s4-tone.no .ic img{display:none}
+.s4-tone.no .ic .x{display:block;animation:sndPop .45s var(--ease-rise)}
+@keyframes s4Shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 .s4-note{display:flex;align-items:center;gap:8px;padding:14px 16px;background:var(--bg-surface);border-radius:14px;font-size:13px;line-height:19px;letter-spacing:-.13px;color:var(--text-secondary)}
 .s4-note img{width:15px;height:15px}
+@media (prefers-reduced-motion:reduce){.s4-tone.no{animation:none}}
 
-/* S5 결과 */
+/* S5 완료 */
 .s5-res{display:flex;flex-direction:column;padding:8px 20px;background:var(--bg-surface);border:1px solid var(--border-default);border-radius:16px}
 .s5-row{display:flex;align-items:center;gap:16px;padding:14px 0}
 .s5-row+.s5-row{border-top:1px solid var(--border-default)}
@@ -671,38 +680,12 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 <style>/* 05-face.html */
 
 /* 05 얼굴·귀 확인 — 피그마 섹션 40:5347 (R3-A 0 90:35415 · 1 40:5350 · 2 40:6141 · 3 40:6943 · 오른쪽 귀 108:39208 · 4 40:7747)
-   .fa-* 는 이 파일 화면들이 같이 쓰는 틀. 원형 화면(480 링 + 440 카메라)과 카드형 화면(fa0 · fa3r) 두 가지 */
-.fa-wrap{display:flex;flex-direction:column;align-items:center;margin-top:28px}
-.fa-ring-box{position:relative;width:480px;height:480px;flex:none}
+   .fa-* 는 이 파일 화면들이 같이 쓰는 틀. 모두 카드형(왼쪽 카메라 560×536 + 오른쪽 안내). 2026-12-14 「Section 1」(264:57948) 카드형 시안으로 통일 */
 .fa-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fa-ring circle{fill:none}
 .fa-ring .tr{stroke:var(--border-default)}
 .fa-ring .pg{stroke:var(--accent);stroke-dasharray:100 100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset var(--dur,3s) var(--ease-out),stroke .45s var(--ease-out)}
 .fa-ring.done .pg{stroke:var(--success)}
-.fa-cam{position:absolute;left:20px;top:20px;width:440px;height:440px;border-radius:50%;overflow:hidden}
-.fa-cam>img{position:absolute;inset:0;width:100%;height:100%}
-.fa-cam .dim{position:absolute;inset:0;background:rgba(15,16,19,.35);opacity:0;transition:opacity .45s var(--ease-out)}
-.screen.on .fa-cam .dim{opacity:1}
-.fa-cam .msg{position:absolute;left:70px;top:184px;width:300px;margin:0;text-align:center;font-size:26px;line-height:36px;font-weight:600;letter-spacing:-.26px;color:#fff}
-.fa-rec{position:absolute;left:50%;top:-14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-default);font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.12px;color:var(--text-secondary);white-space:nowrap}
-.fa-rec i{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:faRec 1.6s ease-in-out infinite}
-@keyframes faRec{50%{opacity:.35}}
-.fa-done{position:absolute;left:202px;top:202px;width:76px;height:76px;border-radius:50%;background:var(--bg-surface);display:grid;place-items:center}
-.fa-done img{width:40px;height:40px}
-.screen.on .fa-done{animation:faPop .6s var(--ease-rise) .25s both}
-@keyframes faPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.fa-copy{margin-top:28px;width:720px;display:flex;flex-direction:column;gap:10px;text-align:center}
-.fa-t{margin:0;font-size:34px;line-height:44px;font-weight:400;letter-spacing:-.85px;color:var(--text-primary)}
-.fa-s{margin:0;font-size:16px;line-height:24px;letter-spacing:-.16px;color:var(--text-secondary)}
-.fa-chips{display:flex;gap:8px;margin-top:24px}
-.fa-chips span{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-default);font-size:12px;line-height:16px;font-weight:500;letter-spacing:-.12px;color:var(--text-tertiary);white-space:nowrap}
-.fa-chips span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--border-strong)}
-.fa-chips .ok{color:var(--text-primary)}
-.fa-chips .ok::before{background:var(--success)}
-.fa-chips .cur{background:var(--accent-subtle);border-color:var(--accent-border);color:var(--text-primary);font-weight:600}
-.fa-chips .cur::before{background:var(--accent)}
-.fa-link{margin-top:24px}
-.fa-link img{width:14px;height:14px}
 
 /* 카드형 (fa0 · fa3r) */
 .fa-card{width:1126px;margin:54px auto 0;display:flex;gap:48px;align-items:flex-start;padding:40px 56px 40px 40px}
@@ -725,13 +708,30 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 .fa-eyebrow{display:flex;gap:8px;align-items:center;font-size:14px;line-height:20px;font-weight:700;letter-spacing:-.14px;color:var(--accent)}
 .fa-eyebrow i{width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:14px;font-weight:600;display:grid;place-items:center}
 .fa-title{margin:0;font-size:36px;line-height:45px;font-weight:500;letter-spacing:-.9px}
-.fa-lead{margin:0;font-size:15px;line-height:24px;letter-spacing:-.15px;color:var(--text-secondary)}
+.fa-lead{margin:0;word-break:keep-all;font-size:15px;line-height:24px;letter-spacing:-.15px;color:var(--text-secondary)}
 .fa-list{width:100%;margin:0;padding:0;list-style:none;border:1px solid var(--border-default);border-radius:16px;overflow:hidden}
 .fa-list li{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:15px;line-height:22px;font-weight:500;letter-spacing:-.15px}
 .fa-list li+li{border-top:1px solid var(--border-default)}
 .fa-list li img{width:18px;height:18px;flex:none}
 .fa-list .n{width:20px;height:20px;flex:none;border-radius:10px;background:var(--bg-subtle);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text-secondary)}
 .fa-act{display:flex;gap:12px;padding-top:8px}
+
+/* 카드형 공용 추가 (fa1 · fa2 · fa3 · fa4) */
+.fa-prev .bgc{position:absolute;inset:0;width:100%;height:100%}
+.fa-circ .full{position:absolute;inset:0;width:100%;height:100%}
+.fa-prev .cross{position:absolute;left:158px;top:61px;width:244px;height:244px}
+.fa-prev .ear-l{position:absolute;left:172px;top:176px;width:72px;height:93px}
+.fa-prev .tag-l{position:absolute;left:180px;top:276px;padding:4px 10px;border-radius:999px;background:var(--bg-surface);font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}
+.fa-circ .dim{position:absolute;inset:0;background:rgba(15,16,19,.35);opacity:0;transition:opacity .45s var(--ease-out)}
+.screen.on .fa-circ .dim{opacity:1}
+.fa-prev .ok-badge{position:absolute;left:242px;top:145px;width:76px;height:76px;border-radius:50%;background:var(--bg-surface);display:grid;place-items:center}
+.fa-prev .ok-badge img{width:40px;height:40px}
+.screen.on .fa-prev .ok-badge{animation:faPop .6s var(--ease-rise) .25s both}
+@keyframes faPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.fa-prev .wait{position:absolute;left:117px;top:20px;width:326px;height:326px;display:grid;place-items:center;text-align:center;color:#fff;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.2px}
+.fa-prev .wait .ring{left:0;top:0}
+.fa-prev .wait .ring .tr{stroke:rgba(255,255,255,.18)}
+.fa-act .btn.link img{width:14px;height:14px}
 </style>
 <style>/* 06-idcard.html */
 
@@ -1506,8 +1506,7 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
     <div class="snd-panel">
       <div class="snd-pstat prog"><img src="assets/s1-status-progress.svg" alt="" /><span>안내음을 다 들었으면 골라 주세요</span></div>
       <div class="s3-spk">
-        <div class="tt"><span class="ic84"><img src="assets/s3-speaker-lg.svg" alt="" /></span><b>안내음 3초</b></div>
-        <div class="s3-bars" aria-hidden="true"></div>
+        <div class="tt"><span class="ic84"><svg class="ring" viewBox="0 0 84 84" aria-hidden="true"><circle class="tr" cx="42" cy="42" r="40.75"/><circle class="pr" cx="42" cy="42" r="40.75"/></svg><img src="assets/s3-speaker-lg.svg" alt="" /></span><b class="s3-lab" aria-live="polite">안내음 3초</b></div>
       </div>
       <div class="snd-devs"></div>
       <div class="snd-btns"><button class="btn secondary" type="button" id="s3Replay">다시 듣기</button></div>
@@ -1515,23 +1514,68 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
   </div>
 </section>
 
-<!-- ===== S4 확인음 왼쪽·오른쪽 (70:27498) ===== -->
-<section class="screen" id="s4" data-phase="2" data-group="03 소리 확인" data-name="S4 확인음 왼쪽·오른쪽" aria-labelledby="s4t">
+<!-- ===== S4 확인음 방향 고르기 · 첫 번째 듣는 중 (284:57954) ===== -->
+<section class="screen" id="s4" data-phase="2" data-group="03 소리 확인" data-name="S4 확인음 방향 고르기 · 첫 번째 듣는 중" aria-labelledby="s4t">
   <div class="snd-card">
     <div class="snd-left">
       <div class="snd-eyebrow"><i>2</i>PC 확인 - 소리 확인</div>
-      <h1 class="snd-title" id="s4t">확인음을 들려 드릴게요</h1>
-      <p class="snd-desc">왼쪽과 오른쪽 스피커에서 차례로 짧은 소리가 나요.<br />마이크가 소리를 들으면 자동으로 넘어가요.</p>
+      <h1 class="snd-title" id="s4t">어느 쪽에서 소리가 났나요?</h1>
+      <p class="snd-desc">왼쪽과 오른쪽 중 한쪽에서 짧은 소리가 나요.<br />소리가 난 쪽을 눌러 주세요.</p>
       <div class="snd-steps" data-steps="d:완료|d:완료|d:완료|c|t"></div>
-      <div class="snd-btns"><button class="btn" type="button" disabled>확인하는 중</button></div>
+      <div class="snd-btns"><button class="btn secondary" type="button" data-toast="스피커 소리를 키우고 [다시 듣기]를 눌러 주세요">소리가 안 들려요</button></div>
     </div>
     <div class="snd-panel">
-      <div class="snd-pstat prog"><img src="assets/s1-status-progress.svg" alt="" /><span class="s4-stat">왼쪽 확인음을 듣는 중이에요</span></div>
+      <div class="snd-pstat prog"><img src="assets/s1-status-progress.svg" alt="" /><span class="s4-stat" aria-live="polite">첫 번째 확인음을 들려 드리는 중이에요</span></div>
       <div class="s4-tones">
-        <div class="s4-tone" data-side="l"><span class="ic"><img class="sp" src="assets/s4-tone-speaker.svg" alt="" /><img class="ck" src="assets/s4-tone-done.svg" alt="" /></span><b>왼쪽</b><small>기다리는 중</small></div>
-        <div class="s4-tone" data-side="r"><span class="ic"><img class="sp" src="assets/s4-tone-speaker.svg" alt="" /><img class="ck" src="assets/s4-tone-done.svg" alt="" /></span><b>오른쪽</b><small>기다리는 중</small></div>
+        <button class="s4-tone" type="button" data-side="l"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>왼쪽</b><small>이쪽에서 들렸어요</small></button>
+        <button class="s4-tone" type="button" data-side="r"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>오른쪽</b><small>이쪽에서 들렸어요</small></button>
       </div>
-      <div class="s4-note"><img src="assets/s4-note-info.svg" alt="" />확인하는 동안 말하지 말고 조용히 기다려 주세요.</div>
+      <div class="s4-note"><img src="assets/s4-note-info.svg" alt="" />소리가 작으면 스피커 소리를 키우고 [다시 듣기]를 눌러 주세요.</div>
+      <div class="snd-btns"><button class="btn secondary s4-replay" type="button"><img src="assets/s1-speaker.svg" alt="" width="16" height="16" />다시 듣기</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S4a 확인음 방향 고르기 · 맞게 고름 (284:58815) ===== -->
+<section class="screen" id="s4a" data-phase="2" data-group="03 소리 확인" data-name="S4a 확인음 방향 고르기 · 맞게 고름" aria-labelledby="s4at">
+  <div class="snd-card">
+    <div class="snd-left">
+      <div class="snd-eyebrow"><i>2</i>PC 확인 - 소리 확인</div>
+      <h1 class="snd-title" id="s4at">어느 쪽에서 소리가 났나요?</h1>
+      <p class="snd-desc">왼쪽과 오른쪽 중 한쪽에서 짧은 소리가 나요.<br />소리가 난 쪽을 눌러 주세요.</p>
+      <div class="snd-steps" data-steps="d:완료|d:완료|d:완료|d:완료|c"></div>
+      <div class="snd-btns"><button class="btn secondary" type="button" data-toast="스피커 소리를 키우고 [다시 듣기]를 눌러 주세요">소리가 안 들려요</button></div>
+    </div>
+    <div class="snd-panel">
+      <div class="snd-pstat prog"><img src="assets/s1-status-progress.svg" alt="" /><span class="s4-stat" aria-live="polite">두 번째 확인음을 준비하고 있어요</span></div>
+      <div class="s4-tones">
+        <button class="s4-tone" type="button" data-side="l"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>왼쪽</b><small>이쪽에서 들렸어요</small></button>
+        <button class="s4-tone" type="button" data-side="r"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>오른쪽</b><small>이쪽에서 들렸어요</small></button>
+      </div>
+      <div class="s4-note"><img src="assets/s4-note-info.svg" alt="" />소리가 작으면 스피커 소리를 키우고 [다시 듣기]를 눌러 주세요.</div>
+      <div class="snd-btns"><button class="btn secondary s4-replay" type="button"><img src="assets/s1-speaker.svg" alt="" width="16" height="16" />다시 듣기</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== S4b 확인음 방향 고르기 · 다르게 고름 (284:59668) ===== -->
+<section class="screen" id="s4b" data-phase="2" data-group="03 소리 확인" data-name="S4b 확인음 방향 고르기 · 다르게 고름" aria-labelledby="s4bt">
+  <div class="snd-card">
+    <div class="snd-left">
+      <div class="snd-eyebrow"><i>2</i>PC 확인 - 소리 확인</div>
+      <h1 class="snd-title" id="s4bt">어느 쪽에서 소리가 났나요?</h1>
+      <p class="snd-desc">왼쪽과 오른쪽 중 한쪽에서 짧은 소리가 나요.<br />소리가 난 쪽을 눌러 주세요.</p>
+      <div class="snd-steps" data-steps="d:완료|d:완료|d:완료|c|t"></div>
+      <div class="snd-btns"><button class="btn secondary" type="button" data-toast="스피커 소리를 키우고 [다시 듣기]를 눌러 주세요">소리가 안 들려요</button></div>
+    </div>
+    <div class="snd-panel">
+      <div class="snd-pstat prog"><img src="assets/s1-status-progress.svg" alt="" /><span class="s4-stat" aria-live="polite">한 번 더 들려 드릴게요</span></div>
+      <div class="s4-tones">
+        <button class="s4-tone" type="button" data-side="l"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>왼쪽</b><small>이쪽에서 들렸어요</small></button>
+        <button class="s4-tone" type="button" data-side="r"><span class="ic"><img src="assets/s4-tone-done.svg" alt="" /><span class="x" aria-hidden="true">!</span></span><b>오른쪽</b><small>이쪽에서 들렸어요</small></button>
+      </div>
+      <div class="s4-note"><img src="assets/s4-note-info.svg" alt="" />소리가 작으면 스피커 소리를 키우고 [다시 듣기]를 눌러 주세요.</div>
+      <div class="snd-btns"><button class="btn secondary s4-replay" type="button"><img src="assets/s1-speaker.svg" alt="" width="16" height="16" />다시 듣기</button></div>
     </div>
   </div>
 </section>
@@ -1746,50 +1790,77 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
   </div>
 </section>
 
-<!-- R3-A 1 카메라 켜는 중 (40:5350) -->
+<!-- R3-A 1 카메라 켜는 중 (40:5350 문구 · 카드형으로 옮김) -->
 <section class="screen" id="fa1" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 1 카메라 켜는 중" aria-labelledby="fa1t">
-  <div class="fa-wrap">
-    <div class="fa-ring-box">
-      <svg class="fa-ring" viewBox="0 0 480 480" aria-hidden="true" data-to="32" data-dur="1400"><circle class="tr" cx="240" cy="240" r="237" stroke-width="6" /><circle class="pg" cx="240" cy="240" r="237" stroke-width="6" pathLength="100" /></svg>
-      <div class="fa-cam"><img src="assets/fa1-camera.svg" alt="" /><p class="msg">카메라가<br />곧 켜져요</p></div>
+  <div class="card fa-card">
+    <div class="fa-prev off">
+      <div class="wait"><svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="32" data-dur="1400"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg><span>카메라가<br />곧 켜져요</span></div>
     </div>
-    <div class="fa-copy" aria-live="polite">
-      <h1 class="fa-t" id="fa1t">카메라를 켜고 있어요</h1>
-      <p class="fa-s">처음에는 10초쯤 걸려요. 브라우저가 카메라 권한을 물으면 허용해 주세요.</p>
+    <div class="fa-side">
+      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
+      <h1 class="fa-title" id="fa1t" data-rise="1">카메라를<br />켜고 있어요</h1>
+      <p class="fa-lead" data-rise="2">처음에는 10초쯤 걸려요. 브라우저가 카메라 권한을 물으면 허용해 주세요.</p>
+      <div class="fa-act" data-rise="3">
+        <button class="btn link" type="button" data-go="fa0">카메라가 켜지지 않아요<img src="assets/id3-chevron.svg" alt="" /></button>
+      </div>
     </div>
-    <button class="btn link fa-link" type="button" data-go="fa0">카메라가 켜지지 않아요<img src="assets/id3-chevron.svg" alt="" /></button>
   </div>
 </section>
 
-<!-- R3-A 2 정면 맞추기 (40:6141) -->
+<!-- R3-A 2 정면 맞추기 (카드형 87:40481 · 82:38465) -->
 <section class="screen" id="fa2" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 2 정면 맞추기" aria-labelledby="fa2t">
-  <div class="fa-wrap">
-    <div class="fa-ring-box">
-      <svg class="fa-ring" viewBox="0 0 480 480" aria-hidden="true" data-to="100" data-shot="68" data-dur="3000"><circle class="tr" cx="240" cy="240" r="237" stroke-width="6" /><circle class="pg" cx="240" cy="240" r="237" stroke-width="6" pathLength="100" /></svg>
-      <div class="fa-cam"><img src="assets/fa-camera.png" alt="카메라에 비친 응시자 정면" /><img src="assets/fa-guide-front.svg" alt="" /></div>
-      <span class="fa-rec"><i></i>녹화 중</span>
+  <div class="card fa-card">
+    <div class="fa-prev">
+      <img class="bgc" src="assets/fa2c-bg.png" alt="" />
+      <div class="fa-circ"><img class="full" src="assets/fa2c-circle.png" alt="카메라에 비친 응시자 정면" /></div>
+      <img class="cross" src="assets/fa2c-cross.png" alt="" />
+      <svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-shot="62" data-dur="3000"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
+      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />좋아요, 그대로 있어 주세요</span>
     </div>
-    <div class="fa-copy" aria-live="polite">
-      <h1 class="fa-t" id="fa2t">정면을 봐 주세요</h1>
-      <p class="fa-s">얼굴을 원 안에 두면 자동으로 찍어요.</p>
+    <div class="fa-side">
+      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
+      <h1 class="fa-title" id="fa2t" data-rise="1">얼굴을 원 안에<br />맞춰 주세요</h1>
+      <p class="fa-lead" data-rise="2">응시 중에도 같은 사람인지 확인합니다.</p>
+      <ul class="fa-list" data-rise="2">
+        <li><img src="assets/fa-check.svg" alt="" />얼굴이 한 명만 보여요</li>
+        <li><img src="assets/fa-check.svg" alt="" />밝기가 충분해요</li>
+        <li><img src="assets/fa-check.svg" alt="" />원 안에 얼굴이 있어요</li>
+        <li><img src="assets/fa-check.svg" alt="" />정면을 보고 있어요</li>
+      </ul>
+      <div class="fa-act" data-rise="3">
+        <button class="btn primary" type="button" data-go="fa3">등록하고 계속</button>
+        <button class="btn secondary" type="button" data-go="fa2">다시 찍기</button>
+      </div>
     </div>
-    <div class="fa-chips"><span class="cur">정면</span><span>왼쪽 귀</span><span>오른쪽 귀</span></div>
   </div>
 </section>
 
-<!-- R3-A 3 고개 돌려 왼쪽 귀 (40:6943) -->
-<section class="screen" id="fa3" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 3 고개 돌려 왼쪽 귀" aria-labelledby="fa3t">
-  <div class="fa-wrap">
-    <div class="fa-ring-box">
-      <svg class="fa-ring" viewBox="0 0 480 480" aria-hidden="true" data-to="100" data-shot="40" data-dur="3000"><circle class="tr" cx="240" cy="240" r="237" stroke-width="6" /><circle class="pg" cx="240" cy="240" r="237" stroke-width="6" pathLength="100" /></svg>
-      <div class="fa-cam"><img src="assets/fa3-camera.png" alt="오른쪽으로 고개를 돌린 응시자" /><img src="assets/fa3-guide-turn.svg" alt="" /></div>
-      <span class="fa-rec"><i></i>녹화 중</span>
+<!-- R3-A 2 정면 맞추기 · 왼쪽 귀 (카드형 87:39667) -->
+<section class="screen" id="fa3" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 3 왼쪽 귀" aria-labelledby="fa3t">
+  <div class="card fa-card">
+    <div class="fa-prev">
+      <img class="bgc" src="assets/fa3c-bg.png" alt="" />
+      <div class="fa-circ"><img class="full" src="assets/fa3c-circle.png" alt="오른쪽으로 고개를 돌린 응시자" /></div>
+      <svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-shot="66" data-dur="3000"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
+      <img class="ear-l" src="assets/fa3c-ear.png" alt="" />
+      <span class="tag-l">왼쪽 귀</span>
+      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />좋아요, 그대로 있어 주세요</span>
     </div>
-    <div class="fa-copy" aria-live="polite">
-      <h1 class="fa-t" id="fa3t">오른쪽으로 천천히<br />고개를 돌려 주세요</h1>
-      <p class="fa-s">왼쪽 귀가 보이면 자동으로 찍어요.</p>
+    <div class="fa-side">
+      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 귀 확인</span>
+      <h1 class="fa-title" id="fa3t" data-rise="1">얼굴을 원 안에<br />맞춰 주세요</h1>
+      <p class="fa-lead" data-rise="2">응시 중에도 같은 사람인지 확인합니다.</p>
+      <ul class="fa-list" data-rise="2">
+        <li><img src="assets/fa-check.svg" alt="" />얼굴이 한 명만 보여요</li>
+        <li><img src="assets/fa-check.svg" alt="" />밝기가 충분해요</li>
+        <li><img src="assets/fa-check.svg" alt="" />원 안에 얼굴이 있어요</li>
+        <li><img src="assets/fa-check.svg" alt="" />정면을 보고 있어요</li>
+      </ul>
+      <div class="fa-act" data-rise="3">
+        <button class="btn primary" type="button" data-go="fa3r">등록하고 계속</button>
+        <button class="btn secondary" type="button" data-go="fa3">다시 찍기</button>
+      </div>
     </div>
-    <div class="fa-chips"><span class="ok">정면</span><span class="cur">왼쪽 귀</span><span>오른쪽 귀</span></div>
   </div>
 </section>
 
@@ -1829,18 +1900,29 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
   </div>
 </section>
 
-<!-- R3-A 4 확인 완료 (40:7747) -->
+<!-- R3-A 4 확인 완료 (40:7747 문구 · 카드형으로 옮김) -->
 <section class="screen" id="fa4" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 4 확인 완료" aria-labelledby="fa4t">
-  <div class="fa-wrap">
-    <div class="fa-ring-box">
-      <svg class="fa-ring done" viewBox="0 0 480 480" aria-hidden="true" data-to="100" data-dur="1"><circle class="tr" cx="240" cy="240" r="237" stroke-width="6" /><circle class="pg" cx="240" cy="240" r="237" stroke-width="6" pathLength="100" /></svg>
-      <div class="fa-cam"><img src="assets/fa-camera.png" alt="" /><span class="dim"></span></div>
-      <span class="fa-done"><img src="assets/fa4-check.svg" alt="확인 완료" /></span>
-      <span class="fa-rec"><i></i>녹화 중</span>
+  <div class="card fa-card">
+    <div class="fa-prev">
+      <img class="bgc" src="assets/fa2c-bg.png" alt="" />
+      <div class="fa-circ"><img class="full" src="assets/fa2c-circle.png" alt="" /><span class="dim"></span></div>
+      <svg class="fa-ring ring done" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-dur="1"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
+      <span class="ok-badge"><img src="assets/fa4-check.svg" alt="확인 완료" /></span>
+      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />확인을 마쳤어요</span>
     </div>
-    <div class="fa-copy" aria-live="polite"><h1 class="fa-t" id="fa4t">얼굴과 귀를 모두 확인했어요</h1></div>
-    <div class="fa-chips" style="margin-top:58px"><span class="ok">정면</span><span class="ok">왼쪽 귀</span><span class="ok">오른쪽 귀</span></div>
-    <button class="btn primary" type="button" style="margin-top:24px" data-rise="3" data-go="id1">신분증 인증하기</button>
+    <div class="fa-side">
+      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
+      <h1 class="fa-title" id="fa4t" data-rise="1">얼굴과 귀를<br />모두 확인했어요</h1>
+      <p class="fa-lead" data-rise="2">다음은 신분증을 확인해요.</p>
+      <ul class="fa-list" data-rise="2">
+        <li><img src="assets/fa-check.svg" alt="" />정면</li>
+        <li><img src="assets/fa-check.svg" alt="" />왼쪽 귀</li>
+        <li><img src="assets/fa-check.svg" alt="" />오른쪽 귀</li>
+      </ul>
+      <div class="fa-act" data-rise="3">
+        <button class="btn primary" type="button" data-go="id1">신분증 인증하기</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -2690,7 +2772,7 @@ const App = (() => {
 <script>/* 03-sound.html */
 
 (() => {
-  const LABELS = ['방 소음 재기', '마이크 문장 따라 읽기', '스피커 소리 듣기', '확인음 왼쪽', '확인음 오른쪽'];
+  const LABELS = ['방 소음 재기', '마이크 문장 따라 읽기', '스피커 소리 듣기', '첫 번째 확인음', '두 번째 확인음'];
   const CLS = { c: 'cur', d: 'done', g: 'ok', e: 'err', t: '' };
   const DONE = '<img src="assets/s2-step-done.svg" alt="" />', ALERT = '<img src="assets/s2b-step-alert.svg" alt="" />';
   // 단계 한 줄을 상태(c 지금, d 마침(강조색), g 마침(초록), e 오류, t 남음)로 그린다
@@ -2714,8 +2796,6 @@ const App = (() => {
   document.querySelectorAll('.s2-wave').forEach(w => {
     w.innerHTML = Array.from({ length: +w.dataset.bars }, (_, n) => `<i style="--n:${n}"></i>`).join('');
   });
-  const S3_H = [8,20,34,26,14,8,12,6,4,4,4,4,4,4,4,4,4,4,4,4,4,4];
-  document.querySelector('.s3-bars').innerHTML = S3_H.map((h, n) => `<i style="--h:${h}px;--n:${n}"></i>`).join('');
   const level = document.querySelector('.s1-level');
   level.innerHTML = '<i></i>'.repeat(24);
 
@@ -2781,28 +2861,76 @@ const App = (() => {
 
   /* S3: 안내음 3초를 들려준다 */
   function playGuide(el) {
-    const box = el.querySelector('.s3-spk');
-    box.classList.add('play');
+    const box = el.querySelector('.s3-spk'), lab = el.querySelector('.s3-lab');
+    box.classList.remove('play', 'done'); void box.offsetWidth;
+    box.classList.add('play'); lab.textContent = '들려 드리는 중이에요';
     [0, .5, 1, 1.5, 2, 2.5].forEach(t => tone(0, .3, t % 1 ? 1175 : 880, t));
-    App.later(() => box.classList.remove('play'), 3000);
+    App.later(() => { box.classList.replace('play', 'done'); lab.textContent = '다 들려 드렸어요'; }, 3000);
   }
-  App.on('s3', el => { el.querySelector('.s3-spk').classList.remove('play'); App.later(() => playGuide(el), 300); });
+  App.on('s3', el => { el.querySelector('.s3-spk').classList.remove('play', 'done'); el.querySelector('.s3-lab').textContent = '안내음 3초'; App.later(() => playGuide(el), 300); });
   document.getElementById('s3Replay').addEventListener('click', () => playGuide(document.getElementById('s3')));
 
-  /* S4: 왼쪽 → 오른쪽 확인음, 들리면 자동으로 S5 */
+  /* S4·S4a·S4b: 한쪽에서만 확인음을 내고, 소리가 난 쪽을 고르게 한다.
+     첫 번째는 무작위 방향, 두 번째는 반대쪽. 맞게 고르면 S4a(두 번째 준비) → S5, 다르게 고르면 S4b(같은 소리 다시). */
+  const SND = { side1: 'l', side2: 'r', pick: null, from: null };
+  const other = s => (s === 'l' ? 'r' : 'l');
+  const PAN = { l: -1, r: 1 };
+  function s4ui(el) {
+    const box = el.querySelector('.s4-tones'), cards = [...box.children], stat = el.querySelector('.s4-stat'), rows = el.querySelectorAll('.snd-step');
+    const card = side => cards.find(c => c.dataset.side === side);
+    const mark = (side, st) => cards.forEach(c => {
+      const on = c.dataset.side === side && st;
+      c.className = 's4-tone' + (on ? ' ' + st : '');
+      c.querySelector('small').textContent = on && st === 'ok' ? '맞아요' : on && st === 'no' ? '소리가 난 쪽과 달라요' : '이쪽에서 들렸어요';
+    });
+    const lock = on => box.classList.toggle('lock', on);
+    return { box, cards, card, stat, rows, mark, lock };
+  }
+  // 라운드 하나: 소리를 내고 고르기를 기다린다. 맞으면 onRight, 다르면 화면 안에서 다시 들려준다.
+  function round(el, n, onRight, onWrongFirst) {
+    const u = s4ui(el), side = () => (n === 1 ? SND.side1 : SND.side2);
+    const play = () => {
+      u.mark(null); u.lock(true);
+      u.stat.textContent = (n === 1 ? '첫 번째' : '두 번째') + ' 확인음을 들려 드리는 중이에요';
+      App.later(() => tone(PAN[side()], .6, 988), 250);
+      App.later(() => u.lock(false), 900);
+    };
+    el._play = play;
+    el._pick = picked => {
+      u.lock(true);
+      if (picked === side()) { u.mark(picked, 'ok'); onRight(u); return; }
+      if (onWrongFirst) { SND.pick = picked; onWrongFirst(); return; }
+      u.mark(picked, 'no'); u.stat.textContent = '한 번 더 들려 드릴게요';
+      App.later(play, 1600);
+    };
+    return play;
+  }
+  document.querySelectorAll('#s4,#s4a,#s4b').forEach(el => {
+    el.querySelectorAll('.s4-tone').forEach(c => c.addEventListener('click', () => el._pick && el._pick(c.dataset.side)));
+    el.querySelector('.s4-replay').addEventListener('click', () => el._play && el._play());
+  });
+  // S4: 첫 번째 확인음
   App.on('s4', el => {
-    const [L, R] = el.querySelectorAll('.s4-tone'), stat = el.querySelector('.s4-stat'), rows = el.querySelectorAll('.snd-step');
-    const set = (c, st, txt) => { c.className = 's4-tone ' + st; c.querySelector('small').textContent = txt; };
-    set(L, 'play', '소리 내는 중'); set(R, '', '기다리는 중'); stat.textContent = '왼쪽 확인음을 듣는 중이에요';
-    setStep(rows[3], 3, 'c'); setStep(rows[4], 4, 't');
-    App.later(() => tone(-1, .6, 988), 250);
-    App.later(() => {
-      set(L, 'ok', '확인 완료'); setStep(rows[3], 3, 'd', '완료'); rows[3].classList.add('pop');
-      set(R, 'play', '소리 내는 중'); setStep(rows[4], 4, 'c'); stat.textContent = '오른쪽 확인음을 듣는 중이에요';
-      tone(1, .6, 988);
-    }, 1400);
-    App.later(() => { set(R, 'ok', '확인 완료'); setStep(rows[4], 4, 'd', '완료'); rows[4].classList.add('pop'); }, 3000);
-    App.later(() => App.go('s5'), 3800);
+    SND.side1 = Math.random() < .5 ? 'l' : 'r'; SND.side2 = other(SND.side1);
+    SND.pick = null;
+    const play = round(el, 1, () => { SND.from = 's4'; App.later(() => App.go('s4a'), 700); }, () => { SND.from = 's4'; App.go('s4b'); });
+    App.later(play, 300);
+  });
+  // S4b: 다르게 고름 → 잠시 뒤 같은 쪽 소리를 다시 들려준다
+  App.on('s4b', el => {
+    if (SND.from !== 's4' || !SND.pick || SND.pick === SND.side1) { SND.side1 = 'r'; SND.side2 = 'l'; SND.pick = 'l'; } // 목록에서 바로 열면 피그마 상태(왼쪽을 골랐는데 오른쪽)
+    const u = s4ui(el); u.lock(true); u.mark(SND.pick, 'no'); u.stat.textContent = '한 번 더 들려 드릴게요';
+    SND.from = null;
+    const play = round(el, 1, () => { SND.from = 's4b'; App.later(() => App.go('s4a'), 700); });
+    App.later(play, 1600);
+  });
+  // S4a: 첫 번째를 맞힘 → 두 번째(반대쪽) 확인음
+  App.on('s4a', el => {
+    if (SND.from !== 's4' && SND.from !== 's4b') { SND.side1 = 'l'; SND.side2 = 'r'; } // 목록에서 바로 열면 피그마 상태(왼쪽 맞음)
+    const u = s4ui(el); u.lock(true); u.mark(SND.side1, 'ok'); u.stat.textContent = '두 번째 확인음을 준비하고 있어요'; SND.from = null;
+    setStep(u.rows[3], 3, 'd', '완료'); setStep(u.rows[4], 4, 'c');
+    const play = round(el, 2, ui => { setStep(ui.rows[4], 4, 'd', '완료'); ui.rows[4].classList.add('pop'); ui.stat.textContent = '두 번째 확인음도 맞혔어요'; App.later(() => App.go('s5'), 1000); });
+    App.later(play, 1800);
   });
 })();
 </script>
@@ -2903,7 +3031,7 @@ const App = (() => {
     });
   }
   const auto = (id, next, ms) => App.on(id, el => { fill(el); if (!shot() && next) App.later(() => App.go(next), ms); });
-  auto('fa0'); auto('fa1', 'fa2', 1600); auto('fa2', 'fa3', 3400); auto('fa3', 'fa3r', 3400); auto('fa3r'); auto('fa4');
+  auto('fa0'); auto('fa1', 'fa2', 1600); auto('fa2'); auto('fa3'); auto('fa3r'); auto('fa4');
 })();
 </script>
 <script>/* 06-idcard.html */
