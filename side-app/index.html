@@ -212,6 +212,28 @@ html.shot .stage{padding:20px;gap:0}
 .qr-toast img{width:16.7px;height:16.7px;margin:1.65px;flex:none}
 .sa02b .qr-c .pill,.sa02c .qr-c .pill{margin-top:auto}
 .sa02b .qr-c,.sa02c .qr-c{padding-bottom:calc(42px + var(--safe-b,0px))}
+/* SA-02d 주소 직접 입력 시트(368:58690) — QR 화면 위에 올라옴 */
+.addr-dim{position:absolute;inset:0;z-index:30;background:#0000008c;opacity:0;transition:opacity .25s}
+.addr-sh{position:absolute;left:0;right:0;bottom:0;z-index:31;background:var(--bg-surface);border-radius:20px 20px 0 0;overflow:hidden;transform:translateY(100%);transition:transform .32s var(--ease-out,cubic-bezier(.2,.8,.2,1));color:var(--text-primary);text-align:left}
+.addr-on .addr-dim{opacity:1} .addr-on .addr-sh{transform:none}
+.addr-c{display:flex;flex-direction:column;align-items:center;padding:10px 20px 16px}
+.addr-grab{width:36px;height:5px;border-radius:3px;background:var(--border-default);margin-bottom:18px}
+.addr-t{align-self:stretch;margin:0;font-size:20px;line-height:1.4;font-weight:600;letter-spacing:-.3px}
+.addr-s{align-self:stretch;margin:6px 0 0;font-size:14px;line-height:20px;letter-spacing:-.14px;color:var(--text-secondary);word-break:keep-all}
+.addr-f{align-self:stretch;display:flex;align-items:center;height:54px;margin-top:20px;padding:0 16px;border-radius:12px;border:1.5px solid var(--accent);font-size:17px;line-height:24px}
+.addr-f .pre{font-weight:500;color:var(--text-tertiary)}
+.addr-f .val{font-weight:600;letter-spacing:1px}
+.addr-f .car{width:2px;height:20px;background:var(--accent);animation:addrCar 1s steps(1) infinite}
+@keyframes addrCar{50%{opacity:0}}
+.addr-h{align-self:stretch;margin:8px 0 0;font-size:13px;line-height:18px;color:var(--text-tertiary)}
+.addr-sh .btn{margin-top:20px;background:var(--action-primary);color:#fff}
+.addr-sh .btn[disabled]{background:var(--action-disabled)}
+.addr-kb{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 6px;padding:6px 6px calc(40px + var(--safe-b,0px));background:#D1D3DA}
+.addr-kb button{height:46px;border-radius:5px;background:#fff;box-shadow:0 1px 0 #0000004d;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#000;font-size:25px;line-height:28px}
+.addr-kb button small{font-size:9px;line-height:11px;font-weight:700;letter-spacing:2px}
+.addr-kb button:active{background:#B4B8C1}
+.addr-kb .del,.addr-kb .emp{background:none;box-shadow:none}
+.addr-kb .del svg{width:24px;height:18px;fill:none;stroke:#1a1a1f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>/* 01b-id.html */
 
@@ -384,7 +406,7 @@ html.shot .stage{padding:20px;gap:0}
 <style>/* 03-ear.html */
 
 /* ===== 3. 주변 확인 — 귀 근처 자기장 ===== */
-.sa10,.sa10a,.sa10b{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa10,.sa10a,.sa10b,.sa10e{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
 .sa10 .body{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
 .sa10-head{display:flex;flex-direction:column;gap:8px}
 .sa10-head .lead{color:var(--text-secondary)}
@@ -407,14 +429,14 @@ html.shot .stage{padding:20px;gap:0}
 .sa10a-tag{padding:6px 12px;border-radius:99px;background:var(--accent-subtle);color:var(--accent);font-size:14px;line-height:1.45;font-weight:600}
 .sa10a-t{margin:0;font-size:28px;line-height:1.38;font-weight:600;letter-spacing:-.7px}
 .sa10a-mid{flex:none;display:flex;flex-direction:column;align-items:center;gap:24px;margin-top:106px}
-.sa10a-ring{position:relative;width:200px;height:200px;flex:none}
-.sa10a-ring svg{position:absolute;inset:0;width:200px;height:200px;transform:rotate(-90deg)}
+.sa10a-ring{position:relative;width:162px;height:162px;flex:none}
+.sa10a-ring svg{position:absolute;inset:0;width:162px;height:162px;transform:rotate(-90deg)}
 .sa10a-ring .arc{fill:none;stroke:var(--accent);stroke-width:8;stroke-dasharray:603.19;stroke-dashoffset:0}
 .sa10a-ring .arc.run{transition:stroke-dashoffset 3s linear;stroke-dashoffset:603.19}
-.sa10a-n{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:88px;line-height:1;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.sa10a-n{position:absolute;left:0;right:0;top:45.36px;text-align:center;font-size:71.28px;line-height:1;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .sa10a-n.tick{animation:sa10tick .35s var(--ease-rise)}
 @keyframes sa10tick{from{transform:scale(.82);opacity:.4}to{transform:none;opacity:1}}
-.sa10a-s{margin:0;font-size:16px;line-height:1.45;font-weight:500;letter-spacing:-.16px;color:var(--text-secondary)}
+.sa10a-s{margin:0;font-size:18px;line-height:1.45;font-weight:500;letter-spacing:-.18px;color:var(--text-secondary)}
 .sa10a-g{display:none;width:100%;flex:none;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--bg-subtle)}
 .sa10a-g p{margin:0;display:flex;justify-content:space-between;font-size:13px;line-height:1.45}
 .sa10a-g p span{color:var(--text-tertiary);letter-spacing:-.13px}
@@ -434,6 +456,9 @@ html.shot .stage{padding:20px;gap:0}
 /* SA-10c: Info 배너 (피그마 프레임 없음 — App/Banner 모양을 따름) */
 .sa10c-info{word-break:keep-all;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--accent-subtle);font-size:14px;line-height:1.45;font-weight:600;letter-spacing:-.14px}
 .sa10c-info svg{width:20px;height:20px;flex:none}
+/* 오류 (피그마 358:67096): 심볼·제목이 본문 가운데 */
+.sa10e .body{display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
+.sa10e .sa10b-sym .symbol{--size:120px}
 </style>
 <style>/* 04-mount.html */
 
@@ -442,8 +467,8 @@ html.shot .stage{padding:20px;gap:0}
 .sa13 .body{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
 .sa13-head{display:flex;flex-direction:column;gap:10px}
 .sa13-head .lead{color:var(--text-secondary)}
-.sa13-pic{height:168px;flex:none;border-radius:12px;background:#EAEAEA;overflow:hidden;position:relative}
-.sa13-pic img{position:absolute;width:396px;height:169.7px;left:calc(50% - 198px);top:-.85px;border-radius:10px;object-fit:cover}
+.sa13-pic{height:237px;flex:none;border-radius:12px;background:#EAEAEA;overflow:hidden;position:relative}
+.sa13-pic img{position:absolute;width:556px;height:237px;left:calc(50% - 278px);top:0;object-fit:cover}
 .sa13-step.off{background:none}
 .sa13-steps{display:flex;flex-direction:column;gap:6px}
 .sa13-step{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--bg-page);font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px}
@@ -676,7 +701,7 @@ html.shot .stage{padding:20px;gap:0}
     <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
     <button type="button" class="qr-win" data-go="sa02a" aria-label="QR 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
     <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
-    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+    <button class="pill inv" type="button" data-addr>주소 직접 입력하기</button>
   </div>
 </section>
 
@@ -689,7 +714,7 @@ html.shot .stage{padding:20px;gap:0}
     <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
     <div class="qr-win"><div class="qr-busy"><img src="assets/sa02-spinner.svg" alt="" />연결하는 중이에요</div><img src="assets/sa02-scan-ok.svg" alt="" /></div>
     <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
-    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+    <button class="pill inv" type="button" data-addr>주소 직접 입력하기</button>
   </div>
 </section>
 
@@ -703,7 +728,7 @@ html.shot .stage{padding:20px;gap:0}
     <button type="button" class="qr-win" data-go="sa02a" aria-label="QR 다시 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
     <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
     <div class="qr-toast" role="alert"><img src="assets/toast-error.svg" alt="" /><span>서버에 연결하지 못했어요.<br />네트워크를 확인하고 QR을 다시 비춰 주세요.</span></div>
-    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+    <button class="pill inv" type="button" data-addr>주소 직접 입력하기</button>
   </div>
 </section>
 
@@ -717,7 +742,7 @@ html.shot .stage{padding:20px;gap:0}
     <button type="button" class="qr-win" data-go="sa02a" aria-label="새 QR 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
     <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
     <div class="qr-toast" role="alert"><img src="assets/toast-error.svg" alt="" /><span>QR이 만료됐어요.<br />PC에서 새 QR을 만들고 다시 비춰 주세요.</span></div>
-    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+    <button class="pill inv" type="button" data-addr>주소 직접 입력하기</button>
   </div>
 </section>
 
@@ -967,6 +992,22 @@ html.shot .stage{padding:20px;gap:0}
   </div>
 </section>
 
+<section class="screen sa10b sa10e" id="sa10e" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10b 귀 근처 확인: 오류" data-node="358:67096"
+  data-when="측정 중 휴대폰이 귀에서 떨어지는 등 값이 제대로 잡히지 않았을 때" data-what="무엇을 다시 해야 하는지 한 줄로 알려 주고, 측정을 처음부터 다시 해요."
+  data-demo="흐름에서는 처음 한 번 2/3(왼쪽 귀) 측정 뒤 이 화면이 나와요. 「다시 확인하기」를 누르면 측정 중 화면으로 돌아가 다시 재요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa10b-top">
+      <div class="sa10b-sym" data-rise="1"><div class="symbol" data-kind="alert" data-loop="once"><img src="assets/sa40b-warn.png" alt="" /></div></div>
+      <div class="sa10b-tx" data-rise="2" role="alert"><h1>다시 확인해 주세요</h1><p>휴대폰을 귀에 바짝 대고 3초 기다려 주세요.</p></div>
+    </div>
+  </div>
+  <div class="foot">
+    <p class="cap">측정을 시작하고 마칠 때마다 휴대폰이 진동해요</p>
+    <button class="btn" type="button" data-go="sa10a">다시 확인하기</button>
+  </div>
+</section>
+
 <section class="screen sa10b" id="sa10c" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10c 귀 근처 확인: 센서 없음"
   data-when="휴대폰에 자기장 센서가 없을 때" data-what="측정 없이 Info 배너로 건너뛴다고 알려 주고, 다음 행동만 안내해요. (피그마 프레임 없음 — SA-10b 모양으로 만든 화면)"
   data-demo="버튼 없이 2.5초 뒤 휴대폰 세우기 안내(SA-13)로 자동으로 넘어가요.">
@@ -990,7 +1031,7 @@ html.shot .stage{padding:20px;gap:0}
       <h1 class="title">휴대폰을 거치대에 세워 주세요</h1>
       <p class="lead">옆쪽 뒤에서 비스듬히 비추게 세워요.</p>
     </div>
-    <div class="sa13-pic" data-rise="2"><img src="assets/sa13-photo-v2.jpg" alt="옆에 세운 휴대폰과 PC 앞에 앉은 응시자" /></div>
+    <div class="sa13-pic" data-rise="2"><img src="assets/sa13-photo-v3.jpg" alt="옆에 세운 휴대폰과 PC 앞에 앉은 응시자" /></div>
     <div class="sa13-steps" data-rise="3">
       <div class="sa13-step"><span class="sa13-dot on">1</span>앞 카메라 화면이 나를 향하게 세워요</div>
       <div class="sa13-step off"><span class="sa13-dot">2</span><span>두 손, 키보드와 마우스, 모니터 전체가<br />한 화면에 들어오게 해요</span></div>
@@ -1246,15 +1287,55 @@ const App = (() => {
 <script>/* 01-start.html */
 
 (() => {
+
+  // SA-02d 주소 직접 입력 시트: [주소 직접 입력하기]를 누르면 지금 QR 화면 위에 올라와요.
+  const KEYS = [['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ']];
+  let sheet = null, code = '';
+  const addrOpen = () => !!sheet;
+  const render = () => {
+    sheet.querySelector('.val').textContent = code;
+    sheet.querySelector('.btn').disabled = code.length < 4;
+  };
+  const close = () => {
+    if (!sheet) return; const s = sheet; sheet = null;
+    s.classList.remove('addr-on'); setTimeout(() => s.remove(), 320);
+  };
+  const open = scr => {
+    if (sheet) return; code = '';
+    const w = document.createElement('div'); w.className = 'addr-w';
+    w.innerHTML = '<div class="addr-dim"></div><div class="addr-sh" role="dialog" aria-modal="true" aria-labelledby="addrT">'
+      + '<div class="addr-c"><span class="addr-grab"></span>'
+      + '<h2 class="addr-t" id="addrT">PC 화면의 주소를 입력해 주세요</h2>'
+      + '<p class="addr-s">PC 화면에서 「QR이 찍히지 않을 경우」를 누르면 주소가 보여요.</p>'
+      + '<div class="addr-f" aria-label="주소"><span class="pre">side.jobda.im/</span><span class="val"></span><span class="car"></span></div>'
+      + '<p class="addr-h">연결 확인 번호 4자리를 넣으면 돼요</p>'
+      + '<button class="btn" type="button" disabled>연결하기</button></div>'
+      + '<div class="addr-kb">' + KEYS.map(([d, s]) => '<button type="button" data-k="' + d + '">' + d + (s ? '<small>' + s + '</small>' : '') + '</button>').join('')
+      + '<span class="emp"></span><button type="button" data-k="0">0</button>'
+      + '<button type="button" class="del" data-k="del" aria-label="지우기"><svg viewBox="0 0 26 20"><path d="M8 1h15a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8L1 10z"/><path d="M12.5 6.5l7 7m0-7l-7 7"/></svg></button></div></div>';
+    scr.appendChild(w); sheet = w;
+    w.querySelector('.addr-dim').addEventListener('click', close);
+    w.querySelector('.addr-kb').addEventListener('click', e => {
+      const b = e.target.closest('[data-k]'); if (!b) return;
+      const k = b.dataset.k;
+      if (k === 'del') code = code.slice(0, -1); else if (code.length < 4) code += k;
+      render();
+    });
+    w.querySelector('.btn').addEventListener('click', () => { close(); App.go('sa02a'); });
+    render();
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('addr-on')));
+  };
+  document.querySelectorAll('[data-addr]').forEach(b => b.addEventListener('click', () => open(b.closest('.screen'))));
+  ['sa02', 'sa02a', 'sa02b', 'sa02c'].forEach(id => App.leave(id, () => { if (sheet) { sheet.remove(); sheet = null; } }));
   App.on('sa00', () => App.later(() => App.go('sa01'), 3600));
   const agree = document.getElementById('sa01Agree'), go = document.getElementById('sa01Go'), scr = document.getElementById('sa01');
   const set = v => { agree.setAttribute('aria-checked', String(v)); go.disabled = !v; scr.classList.toggle('ok', v); };
   agree.addEventListener('click', () => set(agree.getAttribute('aria-checked') !== 'true'));
   go.addEventListener('click', () => App.go('sa02'));
   App.on('sa01', () => set(false));
-  App.on('sa02', () => App.later(() => App.go('sa02a'), 2500));
+  App.on('sa02', () => App.later(() => { if (!addrOpen()) App.go('sa02a'); }, 2500));
   let failedOnce = false;
-  App.on('sa02a', () => App.later(() => { if (!failedOnce) { failedOnce = true; App.go('sa02b'); } else App.go(window.SA_AFTER_CONNECT || 'sa11'); }, 2000));
+  App.on('sa02a', () => App.later(() => { if (addrOpen()) return; if (!failedOnce) { failedOnce = true; App.go('sa02b'); } else App.go(window.SA_AFTER_CONNECT || 'sa11'); }, 2000));
 })();
 </script>
 <script>/* 01b-id.html */
@@ -1375,7 +1456,7 @@ const App = (() => {
   ];
   // 피그마 그래프 모양(0~306, 6px 간격)으로 시작해 오른쪽에서 새 값이 들어오며 흐른다
   const seed = [22,29.4,32.7,31.9,30.7,32,34.2,33.2,27.1,19.1,14,13.3,14.1,12.7,9.5,8.3,12.3,19.9,26.4,28.7,28.5,29.7,33.5,36.7,35.2,28.9,21.8,18.1,17.5,16.5,12.7,7.9,6.7,11,17.9,22.7,24,24.8,28.3,34.1,37.7,35.9,30.1,24.7,22.6,22.1,19.2,13.2,7.5,6.6,10.7,16];
-  let ys = seed.slice(), ph = 0, base = 61;
+  let ys = seed.slice(), ph = 0, base = 61, failedOnce = false;
   const draw = () => $('sa10aLine').setAttribute('points', ys.map((y, i) => `${i * 6},${y}`).join(' '));
   draw();
   function graph() {
@@ -1395,6 +1476,8 @@ const App = (() => {
     App.later(() => set(1), 2000);
     App.later(() => {
       App.buzz();
+      /* 처음 한 번은 왼쪽 귀(2/3)에서 값이 안 잡힌 것으로 보고 오류 화면(SA-10b 오류)으로 */
+      if (k === 1 && !failedOnce) { failedOnce = true; $('sa10aS').textContent = '값을 읽지 못했어요.'; App.later(() => App.go('sa10e'), 900); return; }
       $('sa10aS').textContent = k < 2 ? '좋아요. 다음 자세로 바꿔 주세요.' : '좋아요. 모두 쟀어요.';
       App.later(() => k < 2 ? phase(k + 1) : App.go('sa10b'), k < 2 ? 1400 : 900);
     }, 3000);
