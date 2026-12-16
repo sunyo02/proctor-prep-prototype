@@ -1095,8 +1095,12 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 .screen.ex.on{animation:exIn .35s var(--ease-out)} /* transform을 쓰면 안의 fixed 무대가 밀린다 */
 @keyframes exIn{from{opacity:0}to{opacity:1}}
 body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이라 무대가 위 머리띠를 못 덮는다 */
-.ex-stage{position:fixed;inset:0;z-index:30;background:#619ee3 url(assets/ex-exam-ga.jpg) center top/cover no-repeat;overflow:hidden}
-.ex-stage.blank{background-image:url(assets/ex-exam-blank.jpg)}
+/* 응시 화면 이미지는 피그마 원본 크기(1440×900) 그대로 가운데 두고 늘리지 않는다.
+   더 넓거나 긴 창에서는 이미지 가장자리 한 줄을 이어 붙여 배경만 채운다. 좁은 창에서는 폭에 맞춰 줄인다. */
+.ex-stage{position:fixed;inset:0;z-index:30;overflow:hidden;
+  background:url(assets/ex-exam-edge-l.png) left top/50% 900px no-repeat,url(assets/ex-exam-edge-r.png) right top/50% 900px no-repeat,url(assets/ex-exam-edge-b.png) center top/1440px 1px repeat-y,linear-gradient(to right,#7dafee 50%,#b5ddf7 50%)}
+.ex-stage::before{content:"";position:absolute;left:50%;top:0;width:min(1440px,100vw);aspect-ratio:1440/900;transform:translateX(-50%);background:url(assets/ex-exam-ga.jpg) center/100% 100% no-repeat}
+.ex-stage.blank::before{background-image:url(assets/ex-exam-blank.jpg)}
 .ex-dock{position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .ex-stack{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .ex-stack:empty{display:none}
