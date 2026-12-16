@@ -423,9 +423,10 @@ html.shot .stage{padding:20px;gap:0}
 .sa10a-g polyline{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* 마침 */
-.sa10b .body{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding-top:74px} /* 버튼 없앰: SA-12b처럼 위에 붙임 */
+.sa10b .body{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding-top:152px} /* 피그마 144:50372: 본문 위 152px */
 .sa10b-top{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
-.sa10b-sym{width:161px;height:156px;display:grid;place-items:center;flex:none}
+.sa10b-sym{width:120px;height:120px;flex:none}
+.sa10b-sym img{width:120px;height:120px;display:block}
 .sa10b-sym .symbol>img{inset:-8.6%;width:117.2%;height:117.2%}
 .sa10b-tx{display:flex;flex-direction:column;gap:4px}
 .sa10b-tx h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.65px}
@@ -955,7 +956,7 @@ html.shot .stage{padding:20px;gap:0}
   <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
   <div class="body">
     <div class="sa10b-top">
-      <div class="sa10b-sym" data-rise="1"><div class="symbol" data-kind="violet" data-loop="once" style="--size:137px"><img src="assets/sa00-symbol.png?v=blue" alt="" /></div></div>
+      <div class="sa10b-sym" data-rise="1"><img src="assets/sa10b-done.png" alt="" /></div>
       <div class="sa10b-tx" data-rise="2"><h1>귀 근처 확인을 마쳤어요</h1><p>휴대폰을 다시 거치대에 세워요.</p></div>
     </div>
     <div class="sa10-steps" data-rise="3">
@@ -972,7 +973,7 @@ html.shot .stage{padding:20px;gap:0}
   <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
   <div class="body">
     <div class="sa10b-top">
-      <div class="sa10b-sym" data-rise="1"><div class="symbol" data-kind="violet" data-loop="once" style="--size:137px"><img src="assets/sa00-symbol.png?v=blue" alt="" /></div></div>
+      <div class="sa10b-sym" data-rise="1"><img src="assets/sa10b-done.png" alt="" /></div>
       <div class="sa10b-tx" data-rise="2"><h1>귀 근처 확인을 건너뛰어요</h1><p>휴대폰을 다시 거치대에 세워요.</p></div>
     </div>
     <div class="sa10c-info" role="status" data-rise="3"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3B5BDB"/><path d="M10 9v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#fff"/></svg><span>이 휴대폰은 자기장 센서가 없어 이 단계를 건너뛰어요</span></div>
