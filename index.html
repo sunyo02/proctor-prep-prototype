@@ -1087,6 +1087,104 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 .r4-row .act{font-size:13px;line-height:18px;letter-spacing:-.13px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 
 </style>
+<style>/* 11-exam.html */
+
+/* 응시 중 · 종료 (피그마 섹션 172:49939 「12 · 응시 중 · 종료 (EX-01~08) · 밝게」)
+   응시 화면 자체(가운데 GA 설정)는 응시 서비스가 그리는 화면이라 이미지로 깔고,
+   이 모듈이 그리는 오른쪽 아래 응시 중 표시 · 토스트 · 공지 카드 · 공지·채팅 창만 HTML로 만든다. */
+.screen.ex.on{animation:exIn .35s var(--ease-out)} /* transform을 쓰면 안의 fixed 무대가 밀린다 */
+@keyframes exIn{from{opacity:0}to{opacity:1}}
+body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이라 무대가 위 머리띠를 못 덮는다 */
+.ex-stage{position:fixed;inset:0;z-index:30;background:#619ee3 url(assets/ex-exam-ga.jpg) center top/cover no-repeat;overflow:hidden}
+.ex-stage.blank{background-image:url(assets/ex-exam-blank.jpg)}
+.ex-dock{position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.ex-stack{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.ex-stack:empty{display:none}
+
+/* 응시 중 표시 (StatusBar) */
+.ex-bar{position:relative;display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:999px;background:#ffffff75;border:1px solid #ffffff3b}
+.ex-rec{display:flex;align-items:center;gap:7px;font-size:13px;line-height:1.5;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.ex-rec img{width:8px;height:8px}
+.ex-src{display:flex;align-items:center;gap:6px}
+.ex-src .ics{display:flex;align-items:center;gap:12px}
+.ex-src .ics img{width:16px;height:16px;display:block}
+.ex-src .vl{width:1px;height:12px;background:rgba(5,54,89,.1)}
+.ex-chat{position:relative;width:20px;height:20px;display:grid;place-items:center;border-radius:6px}
+.ex-chat img{width:14.17px;height:14.17px;display:block}
+.ex-chat:hover{background:rgba(0,0,0,.06)}
+.ex-badge{position:absolute;left:206px;top:8px;min-width:12.6px;padding:.7px 4.2px;border-radius:999px;background:#D23A3A;color:#fff;font-size:7.7px;line-height:1.5;font-weight:700;text-align:center}
+
+/* 토스트 */
+.ex-toast{display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 14px;margin-right:8px;border-radius:14px;background:#ffffff7a;border:1px solid #ffffff99}
+.ex-toast .ic{width:24px;height:24px;flex:none;display:grid;place-items:center}
+.ex-toast .ic img{width:19px;height:19px;display:block}
+.ex-toast .tx{width:262px;display:flex;flex-direction:column;gap:12px}
+.ex-toast .tx p{margin:0;font-size:13px;line-height:1.5;color:var(--text-primary)}
+.ex-toast .tx .t{display:flex;flex-direction:column;gap:2px}
+.ex-toast .tx b{font-size:14px;line-height:1.5;font-weight:600;color:var(--text-primary)}
+.ex-toast .tx b+p{color:var(--text-secondary)}
+.ex-x{width:16px;height:16px;flex:none;display:block}
+.ex-x img{width:16px;height:16px;display:block}
+
+/* 작은 버튼 (SeqButton · 카드 안) */
+.ex-btns{display:flex;gap:8px;align-items:flex-start}
+.ex-sb{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:8px;font-size:14px;line-height:20px;letter-spacing:-.07px;white-space:nowrap;background:var(--action-primary);color:#fff;filter:drop-shadow(0 4px 6px #00000014) drop-shadow(0 2px 2px #00000014)}
+.ex-sb:hover{background:var(--action-hover)}
+.ex-sb.sub{height:32px;background:#fff;color:var(--text-primary);border:1px solid #E3E5E9;filter:drop-shadow(0 1px 1px #0000000a)}
+.ex-sb.sub:hover{background:#F7F8FA}
+
+/* 공지 · 감독관 안내 카드 */
+.ex-card{width:281px;display:flex;flex-direction:column;gap:12px;padding:16px 18px 16px 20px;border-radius:16px;background:#ffffff7a;border:1px solid #EDF1FD}
+.ex-card .c{display:flex;flex-direction:column;gap:8px}
+.ex-head{display:flex;align-items:center;justify-content:space-between}
+.ex-head .l{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.5;font-weight:600;color:var(--text-primary)}
+.ex-head time{font-size:12px;line-height:1.5;font-weight:500;color:var(--text-tertiary)}
+.ex-ic22{width:22px;height:22px;flex:none;display:grid;place-items:center}
+.ex-ic22 img{width:15.6px;height:15.6px;display:block}
+.ex-ic22.p img{width:13.5px}
+.ex-card .c>p{margin:0;font-size:14px;line-height:1.5;color:var(--text-primary)}
+.ex-out{animation:exOut .28s var(--ease-out) forwards}
+@keyframes exOut{to{opacity:0;transform:translateY(6px)}}
+.ex-in{animation:exCard .5s var(--ease-rise) both}
+@keyframes exCard{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* 공지 · 채팅 창 */
+.ex-panel{position:absolute;right:24px;bottom:80px;width:380px;height:560px;display:flex;flex-direction:column;background:#fff;border:1px solid #EDF1FD;border-radius:20px;box-shadow:0 8px 28px #171a2112;overflow:hidden;animation:exCard .4s var(--ease-rise) both}
+.ex-panel[hidden]{display:none}
+.ex-ph{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px 20px}
+.ex-ph h2{margin:0;font-size:16px;line-height:1.5;font-weight:600}
+.ex-ph button img{width:18px;height:18px;display:block}
+.ex-tabs{display:flex;gap:20px;padding:0 20px;border-bottom:1px solid #E3E5E9}
+.ex-tabs button{display:flex;align-items:center;gap:6px;padding:10px 0;margin-bottom:-1px;font-size:14px;line-height:1.5;font-weight:500;color:var(--text-tertiary);border-bottom:2px solid transparent}
+.ex-tabs button[aria-selected="true"]{font-weight:600;color:var(--text-primary);border-bottom-color:#3B5BDB}
+.ex-tabs .n{min-width:18px;padding:1px 6px;border-radius:999px;background:#D23A3A;color:#fff;font-size:11px;line-height:1.5;font-weight:700;text-align:center}
+.ex-pb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px}
+.ex-notice{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;background:#F7F8FA}
+.ex-notice p{margin:0;font-size:14px;line-height:1.5}
+.ex-msgs{display:flex;flex-direction:column;gap:14px;overflow:auto;min-height:0}
+.ex-msg{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ex-msg small{font-size:12px;line-height:1.5;font-weight:500;color:var(--text-tertiary)}
+.ex-msg p{margin:0;max-width:278px;padding:11px 14px;border-radius:4px 16px 16px 16px;background:#F7F8FA;font-size:14px;line-height:1.5}
+.ex-msg.me{align-items:flex-end}
+.ex-msg.me p{border-radius:16px 4px 16px 16px;background:var(--accent-subtle)}
+.ex-send{display:flex;flex-direction:column;gap:12px}
+.ex-rule{margin:0;font-size:12px;line-height:1.5;color:var(--text-tertiary)}
+.ex-input{display:flex;flex-direction:column;gap:10px;padding:12px 12px 12px 14px;border:1px solid #C8CBD2;border-radius:14px;background:#fff}
+.ex-input:focus-within{border-color:var(--accent)}
+.ex-input textarea{border:0;outline:0;resize:none;font:inherit;font-size:14px;line-height:1.5;height:21px;padding:0;color:var(--text-primary);background:none}
+.ex-input textarea::placeholder{color:var(--text-tertiary)}
+.ex-input .f{display:flex;align-items:flex-end;justify-content:space-between}
+.ex-input .f small{font-size:12px;line-height:1.5;color:var(--text-tertiary)}
+.ex-input .f .btn{padding:12px 20px}
+
+/* 응시 끝 · 이 창에서는 응시할 수 없음 */
+.ex-end{display:flex;flex-direction:column;align-items:center;margin-top:192.5px}
+.ex-end>img{width:146px;height:146px}
+.ex-end .t{display:flex;flex-direction:column;align-items:center;gap:20px;margin-top:24px}
+#ex08 .ex-end .t{gap:24px;margin-top:20px}
+.ex-end h1{margin:0;font-size:56px;line-height:70px;font-weight:500;letter-spacing:-1.4px;text-align:center;white-space:nowrap}
+.ex-end p{margin:0;font-size:17px;line-height:1.5;text-align:center;color:var(--text-primary)}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><canvas id="field"></canvas></div>
@@ -2328,7 +2426,7 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
       <div class="symbol" data-kind="check" data-loop="once" style="--size:144px"><img src="assets/symbol-check.png?v=blue" alt="" /></div>
       <h1 id="r4t" data-rise="1">준비가 끝났어요</h1>
       <p data-rise="2">응시를 시작하면 화면과 카메라, 휴대폰을 녹화해요.</p>
-      <button class="btn primary" type="button" data-rise="3" data-toast="응시 화면으로 넘어가요(데모 끝)">응시 시작하기</button>
+      <button class="btn primary" type="button" data-rise="3" data-go="ex01">응시 시작하기</button>
     </div>
     <section class="r4-card" data-rise="4" aria-labelledby="r4ct">
       <div class="r4-head"><h2 id="r4ct">확인 결과</h2><span class="badge ok">모두 통과</span></div>
@@ -2352,7 +2450,7 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
       <div class="symbol" data-kind="alert" data-loop="once" style="--size:144px"><img src="assets/symbol-alert.png" alt="" /></div>
       <h1 id="r4at" data-rise="1">준비가 끝났어요</h1>
       <p data-rise="2">주의할 항목이 2개 있어요. 그대로 시작해도 돼요.</p>
-      <button class="btn primary" type="button" data-rise="3" data-toast="응시 화면으로 넘어가요(데모 끝)">응시 시작하기</button>
+      <button class="btn primary" type="button" data-rise="3" data-go="ex01">응시 시작하기</button>
     </div>
     <section class="r4-card" data-rise="4" aria-labelledby="r4act">
       <div class="r4-head"><h2 id="r4act">확인 결과</h2><span class="badge warn">주의 2개</span></div>
@@ -2393,6 +2491,142 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
         <li class="r4-row bad"><span class="t">휴대폰 연결</span><span class="d">측면 휴대폰 연결이 끊겼어요</span><button class="act" type="button" data-toast="휴대폰을 다시 연결해요(데모)">다시 연결</button></li>
       </ul>
     </section>
+  </div>
+</section>
+
+<!-- ===== 11-exam.html ===== -->
+<!-- EX-01 응시 중 (기본) · 172:49943 -->
+<section class="screen ex" id="ex01" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-01 응시 중 (기본)" aria-label="응시 중">
+  <div class="ex-stage">
+    <div class="ex-dock">
+      <div class="ex-stack">
+        <div class="ex-toast" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><p>응시 중에 쓸 수 없는 프로그램이 실행 중이에요.<br />응시와 관계없는 프로그램을 종료해 주세요.</p></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+      </div>
+      <div class="ex-bar" data-bar></div>
+    </div>
+  </div>
+</section>
+
+<!-- EX-02 공지 카드 · 281:60243 -->
+<section class="screen ex" id="ex02" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-02 공지 카드" aria-label="응시 중 공지">
+  <div class="ex-stage">
+    <div class="ex-dock">
+      <div class="ex-stack">
+        <div class="ex-card ex-in" role="status">
+          <div class="c"><div class="ex-head"><span class="l"><span class="ex-ic22"><img src="assets/ex-megaphone.svg" alt="" /></span>공지</span></div>
+          <p>응시 중 화면에 문제가 생기면 오른쪽 아래<br />응시 도우미를 눌러 주세요.</p></div>
+          <div class="ex-btns"><button class="ex-sb" type="button" data-dismiss>확인했습니다</button></div>
+        </div>
+        <div class="ex-toast" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><p>응시 중에 쓸 수 없는 프로그램이 실행 중이에요.<br />응시와 관계없는 프로그램을 종료해 주세요.</p></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+      </div>
+      <div class="ex-bar" data-bar data-badge="1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EX-03 감독관 개별 안내 카드 · 281:60023 -->
+<section class="screen ex" id="ex03" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-03 감독관 개별 안내 카드" aria-label="감독관 안내">
+  <div class="ex-stage">
+    <div class="ex-dock">
+      <div class="ex-stack">
+        <div class="ex-card ex-in" role="status">
+          <div class="c"><div class="ex-head"><span class="l"><span class="ex-ic22 p"><img src="assets/ex-person.svg" alt="" /></span>감독관 안내</span><time>05:47</time></div>
+          <p>카메라에 얼굴이 잘 보이도록<br />자리를 조금 옮겨 주세요.</p></div>
+          <div class="ex-btns"><button class="ex-sb" type="button" data-dismiss>확인했습니다</button><button class="ex-sb sub" type="button" data-go="ex04a">답장</button></div>
+        </div>
+        <div class="ex-card" role="status">
+          <div class="c"><div class="ex-head"><span class="l"><span class="ex-ic22"><img src="assets/ex-megaphone.svg" alt="" /></span>공지</span><time>05:47</time></div>
+          <p>응시 중 화면에 문제가 생기면 오른쪽 아래<br />응시 도우미를 눌러 주세요.</p></div>
+          <div class="ex-btns"><button class="ex-sb" type="button" data-dismiss>확인했습니다</button></div>
+        </div>
+      </div>
+      <div class="ex-bar" data-bar data-badge="2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EX-04 공지·채팅 창 · 공지사항 탭 · 281:60461 / EX-04a 감독관 채팅 탭 · 281:60697 -->
+<section class="screen ex" id="ex04" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-04 공지·채팅 창 공지사항 탭" aria-label="공지 및 채팅">
+  <div class="ex-stage">
+    <div class="ex-panel" role="dialog" aria-label="공지 및 채팅">
+      <div class="ex-ph"><h2>공지 및 채팅</h2><button type="button" aria-label="닫기" data-close><img src="assets/ex-close-lg.svg" alt="" /></button></div>
+      <div class="ex-tabs" role="tablist"><button type="button" role="tab" aria-selected="true">공지사항</button><button type="button" role="tab" aria-selected="false" data-go="ex04a">감독관 채팅<span class="n">1</span></button></div>
+      <div class="ex-pb">
+        <div class="ex-notice"><div class="ex-head"><span class="l"><span class="ex-ic22"><img src="assets/ex-megaphone.svg" alt="" /></span>공지</span><time>05:47</time></div>
+        <p>응시 중 화면에 문제가 생기면 오른쪽 아래 응시 도우미를 눌러 주세요.</p></div>
+      </div>
+    </div>
+    <div class="ex-dock"><div class="ex-bar" data-bar></div></div>
+  </div>
+</section>
+
+<section class="screen ex" id="ex04a" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-04a 공지·채팅 창 감독관 채팅 탭" aria-label="감독관 채팅">
+  <div class="ex-stage">
+    <div class="ex-panel" role="dialog" aria-label="공지 및 채팅">
+      <div class="ex-ph"><h2>공지 및 채팅</h2><button type="button" aria-label="닫기" data-close><img src="assets/ex-close-lg.svg" alt="" /></button></div>
+      <div class="ex-tabs" role="tablist"><button type="button" role="tab" aria-selected="false" data-go="ex04">공지사항</button><button type="button" role="tab" aria-selected="true">감독관 채팅</button></div>
+      <div class="ex-pb">
+        <div class="ex-msgs" id="exMsgs">
+          <div class="ex-msg"><small>감독관 05:47</small><p>카메라에 얼굴이 잘 보이도록 자리를 조금 옮겨 주세요.</p></div>
+        </div>
+        <div class="ex-send">
+          <p class="ex-rule">주고받은 글은 응시 기록으로 남아요. 감독관에게 욕설이나 모욕하는<br />말을 쓰면 위반으로 기록돼요.</p>
+          <div class="ex-input"><textarea id="exTa" maxlength="500" placeholder="감독관에게 보낼 글" aria-label="감독관에게 보낼 글"></textarea>
+            <div class="f"><small id="exCnt">0/500</small><button class="btn primary" type="button" id="exSend" disabled>보내기</button></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="ex-dock"><div class="ex-bar" data-bar></div></div>
+  </div>
+</section>
+
+<!-- EX-05 감독관이 잠시 멈춤 · 281:60891 -->
+<section class="screen ex" id="ex05" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-05 감독관이 잠시 멈춤" aria-label="응시 멈춤">
+  <div class="ex-stage">
+    <div class="ex-dock">
+      <div class="ex-stack">
+        <div class="ex-toast ex-in" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><div class="t"><b>화면 공유가 꺼졌어요</b><p>응시를 계속하려면 화면 전체를 다시 공유해 주세요. 응시 시간은 계속 흘러요.</p></div><div class="ex-btns"><button class="ex-sb" type="button" data-share>화면 공유하기</button></div></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+        <div class="ex-toast ex-in" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><div class="t"><b>응시가 잠시 멈췄어요</b><p>감독관이 응시를 잠시 멈췄어요.</p></div></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+      </div>
+      <div class="ex-bar" data-bar data-share-off></div>
+    </div>
+  </div>
+</section>
+
+<!-- EX-06 감독관이 중지 · 316:64846 — 3초 뒤 응시 끝으로 -->
+<section class="screen ex" id="ex06" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-06 감독관이 중지" aria-label="응시 중지">
+  <div class="ex-stage blank">
+    <div class="ex-dock">
+      <div class="ex-stack">
+        <div class="ex-toast" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><div class="t"><b>화면 공유가 꺼졌어요</b><p>응시를 계속하려면 화면 전체를 다시 공유해 주세요. 응시 시간은 계속 흘러요.</p></div><div class="ex-btns"><button class="ex-sb" type="button" data-share>화면 공유하기</button></div></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+        <div class="ex-toast ex-in" role="alert"><span class="ic"><img src="assets/ex-error.svg" alt="" /></span><div class="tx"><div class="t"><b>응시가 중지됐어요</b><p>감독관이 응시를 중지했어요.</p></div></div><button class="ex-x" type="button" aria-label="닫기" data-dismiss><img src="assets/ex-close.svg" alt="" /></button></div>
+      </div>
+      <div class="ex-bar" data-bar data-share-off></div>
+    </div>
+  </div>
+</section>
+
+<!-- EX-07 응시 끝 · 172:50097 -->
+<section class="screen" id="ex07" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-07 응시 끝" aria-labelledby="ex07t">
+  <div class="ex-end">
+    <img src="assets/ex-done.png" alt="" />
+    <div class="t">
+      <h1 id="ex07t" data-rise="1">응시가 끝났어요</h1>
+      <p data-rise="2">수고하셨어요.<br />보호 프로그램, 화면 공유, 카메라가 모두 꺼졌어요.</p>
+      <button class="btn primary" type="button" data-rise="3" data-toast="응시 창을 닫아요(데모 끝)">완료</button>
+    </div>
+  </div>
+</section>
+
+<!-- EX-08 이 창에서는 응시할 수 없음 · 172:50845 -->
+<section class="screen" id="ex08" data-phase="0" data-group="11 응시 중 · 종료" data-name="EX-08 이 창에서는 응시할 수 없음" aria-labelledby="ex08t">
+  <div class="ex-end">
+    <img src="assets/ex-alert.png" alt="" />
+    <div class="t">
+      <h1 id="ex08t" data-rise="1">이 창에서는 응시할 수 없어요</h1>
+      <p data-rise="2">보호 프로그램이 연 크롬 창에서만 응시할 수 있어요.<br />그 창이 닫혔다면 보호 프로그램을 다시 실행해 주세요.</p>
+      <button class="btn primary" type="button" data-rise="3" id="ex08home">처음 화면으로</button>
+    </div>
   </div>
 </section>
 </main>
@@ -3203,6 +3437,46 @@ const App = (() => {
       App.later(step, 1000);
     }, 6500);
   });
+})();
+</script>
+<script>/* 11-exam.html */
+
+(() => {
+  // 응시 중 표시: 같은 마크업을 화면마다 채운다
+  document.querySelectorAll('[data-bar]').forEach(b => {
+    const mon = b.hasAttribute('data-share-off') ? 'ex-monitor-off' : 'ex-monitor';
+    b.innerHTML = `<span class="ex-rec"><img src="assets/ex-dot.svg" alt="" />기록 중</span>
+      <span class="ex-src"><span class="ics" aria-label="화면 공유, 카메라, 휴대폰, 마이크 녹화 중"><img src="assets/${mon}.svg" alt="" /><img src="assets/ex-video.svg" alt="" /><img src="assets/ex-phone.svg" alt="" /><img src="assets/ex-mic.svg" alt="" /></span><span class="vl"></span>
+      <button class="ex-chat" type="button" aria-label="공지 및 채팅 열기" data-go="ex04"><img src="assets/ex-bubble.svg" alt="" /></button></span>` +
+      (b.dataset.badge ? `<span class="ex-badge" aria-label="안 읽은 글 ${b.dataset.badge}개">${b.dataset.badge}</span>` : '');
+  });
+  const reset = el => el.querySelectorAll('.ex-out').forEach(n => { n.classList.remove('ex-out'); n.hidden = false; });
+  // 토스트 닫기 · 카드 확인했습니다: 그 자리에서 사라짐
+  document.addEventListener('click', e => {
+    const d = e.target.closest('[data-dismiss]');
+    if (d) { const box = d.closest('.ex-toast,.ex-card'); box.classList.add('ex-out'); setTimeout(() => { if (box.classList.contains('ex-out')) box.hidden = true; }, 280); }
+    const s = e.target.closest('[data-share]');
+    if (s) { App.toast('화면 공유를 다시 시작해요(데모)'); const box = s.closest('.ex-toast'); box.classList.add('ex-out'); setTimeout(() => { box.hidden = true; }, 280); }
+    if (e.target.closest('[data-close]')) App.go('ex05');
+  });
+  ['ex01', 'ex02', 'ex03', 'ex05', 'ex06'].forEach(id => App.on(id, reset));
+  // 데모 흐름: 응시 시작 → (3초) 공지 → (3초) 감독관 안내 → 답장·채팅 창 → 창 닫기 → 잠시 멈춤 → (5초) 중지 → (3초) 응시 끝
+  App.on('ex01', () => App.later(() => App.go('ex02'), 3000));
+  App.on('ex02', () => App.later(() => App.go('ex03'), 3000));
+  App.on('ex05', () => App.later(() => App.go('ex06'), 5000));
+  App.on('ex06', () => App.later(() => App.go('ex07'), 3000));
+  document.getElementById('ex08home').onclick = () => App.go(document.querySelector('.screen').id);
+  // 감독관 채팅 입력
+  const ta = document.getElementById('exTa'), cnt = document.getElementById('exCnt'), send = document.getElementById('exSend'), msgs = document.getElementById('exMsgs');
+  ta.addEventListener('input', () => { cnt.textContent = `${ta.value.length}/500`; send.disabled = !ta.value.trim(); });
+  const post = () => {
+    const v = ta.value.trim(); if (!v) return;
+    const d = new Date(), hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const m = document.createElement('div'); m.className = 'ex-msg me ex-in'; m.innerHTML = `<small>나 ${hm}</small><p></p>`; m.querySelector('p').textContent = v;
+    msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight; ta.value = ''; ta.dispatchEvent(new Event('input'));
+  };
+  send.onclick = post;
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); post(); } });
 })();
 </script>
 </body>
