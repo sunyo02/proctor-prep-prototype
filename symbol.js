@@ -29,17 +29,17 @@
   }
   softbox(7, 3, [-4, 5, 5], 3.2, '#ffffff');
   softbox(2.5, 7, [6, 0, 3], 3, '#ffffff');
-  softbox(9, 2, [0, -6, 3], 1.4, '#e6e0ff');
+  softbox(9, 2, [0, -6, 3], 1.4, '#e0ecff');
   softbox(5, 5, [0, 3, -7], 2, '#ffffff');
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0.04).texture;
   const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 4, 5); scene.add(key);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xc8c0e8, 0.35));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc2d6f0, 0.35));
   const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
 
   const KINDS = {
     // 체크 = 아티팩트 「체크 블루」 유리 배지 색
-    check: { ring: ['#e6f0ff', '#f5f9ff', '#c6f4ff', '#8fe2fb', '#7fb2ff', '#8a9cf5', '#a9c4ff', '#d2e6ff', '#e6f0ff'], track: '#f2f6ff',
-             front: '#4f7dff', front2: '#7fe3ff', back: '#2e4796', back2: '#3a7ec4', back3: '#5a5cbc', glyphF: '#ffffff' },
+    check: { ring: ['#e3efff', '#f5f9ff', '#cfeaff', '#9fd8ff', '#7fb4ff', '#8fb3f7', '#b0ccff', '#d6e8ff', '#e3efff'], track: '#f2f6ff',
+             front: '#4f7dff', front2: '#6cc6ff', back: '#2a4a9e', back2: '#3a80c8', back3: '#3456c2', glyphF: '#ffffff' },
     // 경고 = 아티팩트 최신 「경고」 유리 배지 색(더 진한 주황 → 분홍 링, 진한 주황 앞면)
     alert: { ring: ['#ffc978', '#ff9f6b', '#ff7a78', '#ff8fc2', '#ffb48f', '#ffc978'], track: '#ffe9dc',
              front: '#ff7a3d', front2: '#ffb547', back: '#b0563a', back2: '#c27a8a', back3: '#d07a4a', glyphF: '#ffffff' },

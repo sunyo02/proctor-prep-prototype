@@ -1,0 +1,1552 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F3F4F6" />
+<title>측면 휴대폰 앱</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+/* ===== 토큰: 피그마 「[디자인] 부정행위방지」 Proctor 변수 ===== */
+:root{
+  --bg-page:#F3F4F6; --bg-surface:#FFFFFF; --bg-subtle:#F7F8FA; --bg-media:#16171B;
+  --border-default:#E3E5E9; --border-strong:#C8CBD2;
+  --text-primary:#16171B; --text-secondary:#596070; --text-tertiary:#8A8F9B; --text-inverse:#FFFFFF;
+  --action-primary:#16171B; --action-hover:#2B2D33; --action-disabled:#D3D6DC;
+  --success:#178A4C; --success-subtle:#E7F5EC; --warning:#E3722C; --warning-subtle:#FDF3E4; --danger:#D23A3A; --danger-subtle:#FCEDED;
+  --accent:#3B5BDB; --accent-subtle:#EDF1FD; --accent-border:#B9C6F4; --accent-scan:#7A94F2;
+  --sans:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.2,.7,.2,1);
+  --ease-rise:cubic-bezier(.2,1.25,.35,1);
+  --phone-w:390px; --phone-h:844px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);color:var(--text-primary);background:var(--bg-page);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;padding:0}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+img{display:block}
+[hidden]{display:none!important}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 데스크톱: 가운데 휴대폰 + 오른쪽 설명판 ===== */
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:48px;padding:24px}
+.device{position:relative;width:var(--phone-w);height:var(--phone-h);flex:none;transform-origin:center center}
+.phone{position:absolute;inset:0;border-radius:44px;overflow:hidden;background:var(--bg-surface);
+  box-shadow:0 0 0 10px #101114,0 0 0 11px #2B2D33,0 30px 80px rgba(17,19,26,.28);isolation:isolate}
+.phone.dark{background:var(--bg-media)}
+
+/* 상태 바 (App/StatusBar) — 실제 휴대폰에서는 숨기고 기기 상태 바를 쓴다 */
+.sb{position:absolute;left:0;top:0;right:0;z-index:30;height:50px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 34px;font-size:16px;line-height:1.45;font-weight:600;pointer-events:none;color:var(--text-primary)}
+.sb img{width:68px;height:14px}
+.sb .l{display:none}
+.phone.dark .sb{color:var(--text-inverse)} .phone.dark .sb .d{display:none} .phone.dark .sb .l{display:block}
+.phone.nosb .sb{display:none}
+
+/* 화면 */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;padding-top:var(--sb-h,50px)}
+.screen.on{display:flex;animation:screenIn .38s var(--ease-out)}
+.screen.dark{background:var(--bg-media);color:var(--text-inverse)}
+@keyframes screenIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.screen.on.back-in{animation-name:screenBack}
+@keyframes screenBack{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.screen.on [data-rise="1"]{animation:rise .56s var(--ease-rise) .12s both}
+.screen.on [data-rise="2"]{animation:rise .56s var(--ease-rise) .2s both}
+.screen.on [data-rise="3"]{animation:rise .56s var(--ease-rise) .3s both}
+.screen.on [data-rise="4"]{animation:rise .56s var(--ease-rise) .4s both}
+
+/* 상단 내비 (App/TopNav): 56 줄 + 3 진행 막대 */
+.nav{position:relative;z-index:20;flex:none;height:59px;display:flex;flex-direction:column}
+.nav-row{height:56px;display:flex;align-items:center;padding:0 12px}
+.nav-l{width:48px;display:flex;align-items:center}
+.nav-l button{width:40px;height:40px;margin-left:-8px;display:grid;place-items:center;border-radius:12px}
+.nav-l .ic{width:24px;height:24px}
+.nav-t{flex:1;text-align:center;font-size:17px;line-height:1.45;font-weight:600;letter-spacing:-.255px;white-space:nowrap}
+.nav-c{width:48px;display:flex;justify-content:flex-end;font-size:15px}
+.nav-c b{font-weight:600;color:var(--accent)} .nav-c span{font-weight:500;color:var(--text-tertiary)}
+.nav-p{height:3px;display:flex;background:var(--border-default)}
+.nav-p i{flex:1}
+.nav-p i.on{background:var(--accent)}
+.dark .nav-t{color:var(--text-inverse)} .dark .nav-c b{color:var(--text-inverse)} .dark .nav-c span{color:#ffffff8c}
+.dark .nav-p{background:#ffffff33} .dark .nav-p i.on{background:var(--text-inverse)}
+.dark .nav-l button{color:#fff}
+.nav.overlay{position:absolute;left:0;right:0;top:var(--sb-h,50px)}
+
+/* 본문·바닥 */
+.body{flex:1;min-height:0;overflow:auto;padding:20px 24px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+/* 제목 위 여백: 상단 진행 막대 아래 32px로 통일(피그마 SA-04 기준, 2026-12-15) */
+.sa01 .body,.sa10 .body,.sa13 .body,.sa03 .body,.sa04 .body,.sa03d .body{padding-top:32px}
+.foot{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 20px calc(34px + var(--safe-b,0px))}
+.title{font-size:26px;line-height:1.38;font-weight:600;letter-spacing:-.65px;margin:0}
+.lead{font-size:16px;line-height:1.55;letter-spacing:-.16px;margin:0}
+.desc{font-size:14px;line-height:1.5;letter-spacing:-.14px;color:var(--text-secondary);margin:0}
+.cap{font-size:13px;line-height:1.45;letter-spacing:-.13px;color:var(--text-tertiary);margin:0;text-align:center}
+
+/* 버튼 (Button 56 · r10) — 주 버튼은 검정 하나만 */
+.btn{width:100%;height:56px;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:10px;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.15px;white-space:nowrap;background:var(--action-primary);color:#fff;transition:background .2s,transform .12s,color .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{background:var(--action-disabled);color:#fff;cursor:not-allowed;transform:none}
+.btn.line{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-default)}
+.dark .btn{background:#fff;color:var(--text-primary)}
+.dark .btn[disabled]{background:var(--action-disabled);color:#fff}
+/* 알약 버튼 (PillButton) */
+.pill{display:inline-flex;align-items:center;justify-content:center;padding:13px 28px;border-radius:999px;font-size:16px;line-height:22px;font-weight:500;letter-spacing:-.16px;white-space:nowrap;border:1px solid var(--text-primary);color:var(--text-primary);transition:background .2s,transform .12s}
+.pill:active{transform:scale(.97)}
+.pill.inv{border-color:#fff;color:#fff}
+.pill.inv:active{background:#ffffff1f}
+.pill.solid{background:var(--action-primary);border-color:var(--action-primary);color:#fff}
+/* 카메라 칩 (App/CamChip) */
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 10px;border-radius:99px;background:#0f10138c;color:#fff;font-size:12px;line-height:1.45;font-weight:500;white-space:nowrap;backdrop-filter:blur(8px)}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.chip.rec i{background:#FF4D4D;opacity:1;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* 카메라 영상(사진으로 흉내) */
+.feed{position:absolute;inset:0;z-index:0;overflow:hidden;background:#0e0f12}
+.feed img{position:absolute;max-width:none}
+
+/* 3D 진행 링 심볼(symbol.js): 칸 안의 PNG는 three.js가 없을 때만 보인다. 링은 칸의 약 88%를 채운다 */
+.symbol{position:relative;width:var(--size,137px);height:var(--size,137px);flex:none}
+.symbol>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.symbol.live>img{visibility:hidden}
+.symbol-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:pan-y}
+
+/* 진동 표시(데모) */
+.phone.buzz{animation:buzz .32s linear}
+@keyframes buzz{20%,60%{transform:translateX(-2px)}40%,80%{transform:translateX(2px)}}
+
+/* 앱 토스트(데모 안내용, 화면 바닥 위) */
+.toast{position:absolute;left:50%;bottom:calc(110px + var(--safe-b,0px));z-index:40;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:rgba(22,23,27,.92);color:#fff;font-size:14px;line-height:20px;padding:11px 16px;border-radius:12px;max-width:calc(100% - 40px);width:max-content;text-align:center;transition:opacity .25s,transform .35s var(--ease-out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 오른쪽 설명판 (프로토타입 전용) ===== */
+.side{width:340px;max-height:calc(100vh - 48px);display:flex;flex-direction:column;gap:14px;font-size:13px;line-height:1.55;color:var(--text-secondary)}
+.side .k{font-size:12px;font-weight:600;color:var(--accent);margin:0}
+.side h1{margin:2px 0 0;font-size:20px;line-height:1.4;font-weight:600;color:var(--text-primary);letter-spacing:-.4px}
+.side .note{background:#fff;border:1px solid var(--border-default);border-radius:14px;padding:14px 16px}
+.side .note p{margin:0} .side .note p+p{margin-top:8px}
+.side .note b{color:var(--text-primary);font-weight:600;margin-right:6px}
+.side .ctl{display:flex;gap:8px}
+.side .ctl button{flex:1;height:38px;border:1px solid var(--border-default);background:#fff;border-radius:10px;font-size:13px;color:var(--text-primary)}
+.side .ctl button:hover{background:var(--bg-subtle)}
+.list{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid var(--border-default);border-radius:14px;padding:8px}
+.list h4{margin:10px 8px 4px;font-size:11px;font-weight:600;color:var(--text-tertiary)}
+.list a{display:block;padding:5px 8px;border-radius:7px;color:var(--text-primary);text-decoration:none;font-size:12.5px;line-height:17px}
+.list a:hover{background:var(--bg-subtle)}
+.list a.cur{background:var(--accent-subtle);color:var(--accent);font-weight:600}
+.list a small{color:var(--text-tertiary);font-weight:400;margin-right:6px}
+.mob-list{display:none}
+
+/* 캡처 모드(#id,shot): 설명판 숨김 */
+html.shot .side, html.shot .mob-list{display:none!important}
+html.shot .stage{padding:20px;gap:0}
+
+/* ===== 실제 휴대폰: 테두리 없이 화면 전체 ===== */
+@media (max-width:540px){
+  :root{--sb-h:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+  body{background:var(--bg-surface)}
+  .stage{padding:0;display:block;min-height:0}
+  .device{width:100vw;height:100vh;height:100dvh;transform:none!important}
+  .phone{border-radius:0;box-shadow:none}
+  .sb{display:none}
+  .side{display:none}
+  .foot{padding-bottom:calc(20px + var(--safe-b,0px))}
+  .mob-list{display:block;position:fixed;right:10px;bottom:calc(10px + var(--safe-b,0px));z-index:60}
+  .mob-list>button{background:rgba(22,23,27,.55);color:#fff;font-size:11px;padding:6px 10px;border-radius:99px;backdrop-filter:blur(6px)}
+  .mob-pane{position:fixed;inset:auto 0 0 0;max-height:70dvh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.2);padding:12px 12px calc(16px + var(--safe-b,0px))}
+  .mob-pane .ctl{display:flex;gap:8px;margin-bottom:6px}
+  .mob-pane .ctl button{flex:1;height:40px;border:1px solid var(--border-default);border-radius:10px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>/* 01-start.html */
+
+/* ===== 1. 시작과 PC 연결 ===== */
+.sa00{background:linear-gradient(180deg,#EDF1FD 0%,#fff 60%)}
+.sa00-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding-bottom:130px;text-align:center}
+.sa00-sym{width:161px;height:156px;display:grid;place-items:center;flex:none}
+.sa00-sym .symbol>img{inset:-8.6%;width:117.2%;height:117.2%}
+.sa00-t{font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.52px;margin:0}
+.sa00-d{font-size:15px;line-height:1.45;letter-spacing:-.15px;color:var(--text-secondary);margin:0}
+.sa00 .foot{padding-top:0}
+
+.sa01{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa01 .nav-l{visibility:hidden}
+.sa01-head{display:flex;flex-direction:column;gap:12px}
+.sa01-list{display:flex;flex-direction:column;margin-top:24px}
+.sa01-item{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--border-default)}
+.sa01-item:first-child{border-top:0;padding-top:0}
+.sa01-item:last-child{padding-bottom:0}
+.sa01-ic{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;flex:none}
+.sa01-ic img{width:27.5px;height:27.5px}
+.sa01-item b{display:block;font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px;margin-bottom:3px}
+.sa01 .body{padding-bottom:8px}
+.sa01-agree{width:100%;display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-strong);font-size:15px;line-height:1.45;font-weight:500;letter-spacing:-.15px;text-align:left;transition:background .2s,border-color .2s}
+.sa01-agree img{width:22px;height:22px}
+.sa01-agree .on{display:none}
+.sa01-agree[aria-checked="true"]{background:var(--accent-subtle);border:1.5px solid var(--accent);padding:15.5px}
+.sa01-agree[aria-checked="true"] .on{display:block} .sa01-agree[aria-checked="true"] .off{display:none}
+.sa01 .cap{transition:opacity .2s}
+.sa01.ok .cap{display:none}
+.sa01.ok .foot{padding-bottom:calc(34px + 19px + 12px + var(--safe-b,0px))}
+
+/* PC 연결: 뒤 카메라 전체 화면 */
+.qr .feed img{width:580px;height:1031px;left:calc(50% - 370px);top:-5px;object-fit:cover}
+.qr-c{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;padding:95px 20px calc(54px + var(--safe-b,0px));text-align:center;color:#fff}
+.qr-t{font-size:24px;line-height:1.45;font-weight:600;letter-spacing:-.48px;margin:0}
+.qr-s{font-size:15px;line-height:1.45;letter-spacing:-.15px;margin:7px 0 0}
+.qr-c>*{position:relative;z-index:2}
+.qr-c>.qr-win{position:relative;z-index:1;width:264px;height:264px;margin-top:74px;border-radius:24px;box-shadow:0 0 0 2000px rgba(15,16,19,.62);flex:none}
+.qr-win>img{position:absolute;inset:0;width:264px;height:264px}
+.qr-line{position:absolute;left:16px;width:232px;height:2px;border-radius:1px;top:122px;background:linear-gradient(90deg,#7A94F200,#7A94F2 50%,#7A94F200);animation:qrscan 2.2s ease-in-out infinite alternate}
+@keyframes qrscan{from{transform:translateY(-96px)}to{transform:translateY(96px)}}
+.qr-n{font-size:13px;line-height:1.55;letter-spacing:-.13px;margin:22px 0 0}
+.qr-c .pill{margin-top:auto}
+.qr-busy{position:absolute;inset:0;border-radius:24px;background:#0f10138c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:15px;line-height:1.45;font-weight:500;letter-spacing:-.15px;padding-bottom:4px}
+.qr-busy img{width:40px;height:40px;animation:qrspin .9s linear infinite}
+@keyframes qrspin{to{transform:rotate(360deg)}}
+.qr-toast{display:flex;align-items:center;gap:8px;width:100%;margin-top:24px;padding:14px 16px;border-radius:16px;background:var(--bg-media);border:1px solid #ffffff3d;backdrop-filter:blur(8px);text-align:left;font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.14px;animation:rise .45s var(--ease-rise) both}
+.qr-toast img{width:16.7px;height:16.7px;margin:1.65px;flex:none}
+.sa02b .qr-c .pill,.sa02c .qr-c .pill{margin-top:auto}
+.sa02b .qr-c,.sa02c .qr-c{padding-bottom:calc(42px + var(--safe-b,0px))}
+</style>
+<style>/* 01b-id.html */
+
+/* 본인 확인 — 신분증 촬영 (피그마 316:66985) */
+.idg{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.idg .body{padding-top:32px;display:flex;flex-direction:column;gap:16px}
+.idg-head{display:flex;flex-direction:column;gap:8px}
+.idg-head .lead{color:var(--text-secondary)}
+.idg-pic{height:230px;flex:none;border:1px solid var(--border-default);border-radius:12px;overflow:hidden;background:var(--bg-surface);display:flex;align-items:center;justify-content:center}
+.idg-pic img{width:342px;height:228px;object-fit:cover;flex:none}
+.idg-shot{height:237px;flex:none;border-radius:12px;background:#2a2f38;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.idg-shot img{width:290px;height:183px;object-fit:cover;border:1px solid #d3dae5;border-radius:12px;box-shadow:0 9px 23px #0f17292e;animation:idgPop .5s var(--ease-out) both}
+@keyframes idgPop{from{transform:scale(1.08);opacity:.4}to{transform:none;opacity:1}}
+.idg-steps{display:flex;flex-direction:column;gap:6px}
+.idg-step{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--bg-page)}
+.idg-step>i{width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--action-primary)}
+.idg-step>i.on,.idg-step>i.ck{background:var(--accent)}
+.idg-step>i.ck svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.idg-step b{display:block;font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px;margin-bottom:1px}
+.idg-step.off{background:none}
+.idg-step b.on{color:var(--accent)}
+.idg-step p{margin:0;font-size:14px;line-height:1.45;letter-spacing:-.14px;color:var(--text-secondary)}
+.btn.idg-ghost{background:var(--bg-surface);color:var(--text-primary);border:1px solid #000} /* 피그마 321:58097 테두리 버튼 */
+
+/* 카메라: 신분증 맞추기 */
+.idcam .feed img{width:580px;height:1031px;left:calc(50% - 370px);top:-5px;object-fit:cover}
+.idcam-c{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;padding:91px 20px calc(54px + var(--safe-b,0px));text-align:center;color:#fff}
+.idcam-c>*{position:relative;z-index:2}
+.idcam-t{margin:0;font-size:24px;line-height:1.45;font-weight:600;letter-spacing:-.48px}
+.idcam-s{margin:8px 0 0;font-size:15px;line-height:1.45;letter-spacing:-.15px}
+.idcam-c .chip{margin-top:27px}
+#sa05a .idcam-c>.idcam-win{margin-top:108px}
+.idcam-c>.idcam-win{z-index:1;width:320px;height:202px;margin-top:52px;flex:none;border-radius:12px;box-shadow:0 0 0 2000px rgba(15,16,19,.62);padding:0}
+.idcam-card{position:absolute;left:calc(50% - 153.4px);top:calc(50% - 85.3px);width:300px;height:189px;border:1px solid #d3dae5;border-radius:12px;box-shadow:0 9px 24px #0f17292e;overflow:hidden;transform:rotate(2deg);z-index:0}
+.idcam-card>img{width:100%;height:100%;object-fit:cover;display:block}
+#sa05a.on .idcam-card{animation:idcamIn 1.4s var(--ease-out) both}
+@keyframes idcamIn{from{transform:translate(-18px,26px) rotate(7deg) scale(.94)}to{transform:rotate(2deg)}}
+.idcam-glare{position:absolute;left:97px;top:-3px;width:194px;height:134px;animation:idcamGlare 1.6s ease-in-out infinite alternate}
+@keyframes idcamGlare{from{opacity:.75;transform:translateX(-6px)}to{opacity:1;transform:translateX(6px)}}
+.idcam-frame{position:absolute;inset:0;width:320px;height:202px}
+.idcam-flash{position:absolute;inset:0;border-radius:12px;background:#fff;opacity:0;pointer-events:none}
+.idcam-win.snap .idcam-flash{animation:idcamSnap .45s ease-out}
+@keyframes idcamSnap{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
+.idcam-n{margin:53px 0 0;font-size:13px;line-height:1.55;letter-spacing:-.13px}
+.idcam-c .pill{margin-top:auto}
+</style>
+<style>/* 02-space.html */
+
+/* ===== 2. 주변 확인 — 공간 촬영 ===== */
+/* 상태 바 높이 차이(실제 휴대폰은 env 값)만큼 위 기준 요소를 밀어 준다 */
+.sa11, .sa11cam, .sa12b1{--o:calc(var(--sb-h,50px) - 50px)}
+
+/* SA-11 안내 (밝은 화면) */
+.sa11{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa11 .body{padding-top:32px;display:flex;flex-direction:column;gap:16px}
+.sa11-head{display:flex;flex-direction:column;gap:8px}
+.sa11-head .lead{color:var(--text-secondary)}
+.sa11-hero{height:237px;border-radius:12px;overflow:hidden;background:#eaeaea;flex:none}
+.sa11-hero img,.sa11-hero video{display:block;width:100%;height:100%;object-fit:cover}
+.sa11-steps{display:flex;flex-direction:column;gap:6px}
+.sa11-step{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--bg-page)}
+.sa11-step>i{width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--action-primary)}
+.sa11-step.off{background:none}
+.sa11-step>i.on{background:var(--accent)}
+.sa11-step>img{width:22px;height:22px;flex:none}
+.sa11-step b{display:block;font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px;margin-bottom:1px}
+.sa11-step b.on{color:var(--accent)}
+.sa11-step p{margin:0;font-size:14px;line-height:1.45;letter-spacing:-.14px;color:var(--text-secondary)}
+
+/* 카메라 화면 공통 (SA-11a~12b) */
+.sa11cam .feed img{width:474px;height:844px;left:calc(50% - 237px);top:0;object-fit:cover}
+.sa11cam .feed img.sa11-pan{width:640px;height:1138px;left:calc(50% - 225px);top:calc(50% - 569px);transition:transform .45s linear}
+.sa11-scrim::before,.sa11-scrim::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.sa11-scrim::before{top:0;height:300px;background:linear-gradient(180deg,#0f1013d9,#0f101300)}
+.sa11-scrim::after{bottom:0;height:320px;background:linear-gradient(180deg,#0f101300,#0f1013eb)}
+.sa11-veil{position:absolute;inset:0;z-index:1;background:#0f101380}
+.sa11cam>.abs{position:absolute;z-index:3}
+.sa11-tabs{top:calc(136px + var(--o));left:50%;transform:translateX(-50%);display:flex;padding:2px;border-radius:10px;background:#ffffff29;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sa11-tab{width:95px;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 0;border-radius:8px;white-space:nowrap}
+.sa11-tabs.w110 .sa11-tab{width:110px}
+.sa11-tab small{font-size:12px;line-height:normal;font-weight:600;color:#ffffff80}
+.sa11-tab span{font-size:13px;line-height:1.45;font-weight:600;color:#ffffffb3}
+.sa11-tab img{width:14px;height:14px}
+.sa11-tab.on{background:#fff;box-shadow:0 2px 6px #00000024}
+.sa11-tab.on small{color:var(--accent)} .sa11-tab.on span{color:var(--text-primary)}
+.sa11-tab.done small{color:var(--accent-border)} .sa11-tab.done span{color:#ffffffd9}
+.sa11-msg{top:calc(196px + var(--o));left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));display:flex;flex-direction:column;gap:6px;text-align:center;text-shadow:0 1px 6px #00000059}
+.sa11-msg h1{margin:0;font-size:24px;line-height:1.35;font-weight:600;letter-spacing:-.48px}
+.sa11-msg p{margin:0;font-size:15px;line-height:1.45;letter-spacing:-.15px}
+.sa11cam .foot{margin-top:auto;position:relative;z-index:3}
+
+/* SA-11a/b 한 바퀴: 파노라마 띠 */
+.sa11-band{--w:179px;top:max(calc(50% - 56px),330px);left:50%;transform:translateX(-50%);width:min(358px,calc(100% - 32px));height:124px;border:1.5px solid #ffffffe6;border-radius:4px;background:#00000099;overflow:hidden}
+.sa11-cap{position:absolute;left:0;top:0;bottom:0;width:var(--w);overflow:hidden;transition:width .45s linear}
+.sa11-cap img{position:absolute;width:358px;height:636px;left:0;top:-256px;max-width:none;object-fit:cover}
+.sa11-cap::after{content:"";position:absolute;right:0;top:0;bottom:0;width:24px;background:linear-gradient(90deg,#0000,#00000059)}
+.sa11-line{position:absolute;top:58px;left:calc(var(--w) + 12px);right:0;height:2px;border-radius:1px;background:#fc3;transition:left .45s linear}
+.sa11-arrow{position:absolute;left:calc(var(--w) - 25px);top:39px;width:53px;height:45px;transition:left .45s linear,top .3s var(--ease-out)}
+.sa11-arrow .bad{display:none}
+.sa11-cnt{top:calc(max(calc(50% - 56px),330px) + 142px);left:50%;transform:translateX(-50%);display:flex;gap:8px;font-size:15px;line-height:1.45;white-space:nowrap}
+.sa11-cnt b{font-weight:600} .sa11-cnt span{font-weight:400}
+.sa11-up{top:calc(max(calc(50% - 56px),330px) - 54px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 16px 8px 14px;border-radius:99px;background:#0f10138c;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:15px;line-height:1.45;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .2s}
+.sa11-up img{width:16px;height:16px;animation:sa11bob .9s ease-in-out infinite alternate}
+@keyframes sa11bob{to{transform:translateY(-3px)}}
+.sa11cam.coach.h .sa11-up{opacity:1}
+.sa11cam.coach.h .sa11-arrow{top:68px}
+.sa11cam.coach.h .sa11-line{left:var(--w)}
+/* 피그마 최종: 코칭 중에도 화살표는 흰색 그대로 */
+.sa11cam.coach.h .feed img.sa11-pan{transform:translate(var(--px,0),-22px)!important}
+.sa11-msg h1,.sa11-msg p{transition:opacity .2s}
+
+/* SA-11c 마침 */
+@keyframes sa11pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.sa11-end{top:calc(50% - 13px);left:50%;transform:translateX(-50%);width:min(350px,calc(100% - 40px));display:flex;flex-direction:column;gap:8px;text-align:center;text-shadow:0 1px 6px #00000059}
+.sa11-end h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.52px}
+.sa11-end p{margin:0;font-size:16px;line-height:1.45;letter-spacing:-.16px}
+.sa11c-strip{bottom:calc(110px + var(--safe-b,0px));left:50%;transform:translateX(-50%);width:340px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.sa11c-strip b{font-size:15px;line-height:1.45;font-weight:600}
+.sa11c-tiles{display:flex;gap:2px;height:44px}
+.sa11c-tiles i{width:17px;height:44px;border-radius:2px;background:url(assets/sa11-feed.jpg) no-repeat;background-size:141.67px 110px;animation:sa11tile .3s var(--ease-out) both}
+.sa11c-tiles i:first-child{border-radius:8px 2px 2px 8px} .sa11c-tiles i:last-child{border-radius:2px 8px 8px 2px}
+@keyframes sa11tile{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+
+/* SA-12 PC QR 비추기 */
+.sa12 .feed img{width:580px;height:1031px;left:calc(50% - 370px);top:8px;object-fit:cover}
+.sa12-win{top:calc(50% - 94px);left:50%;margin-left:-132px;width:264px;height:264px;border-radius:24px;box-shadow:0 0 0 2000px rgba(15,16,19,.62);z-index:2!important}
+.sa12-win img{position:absolute;inset:0;width:264px;height:264px}
+.sa12-win .ok{display:none}
+.sa12.read .sa12-win .ok{display:block} .sa12.read .sa12-win .wait{display:none}
+.sa12-chip{top:calc(50% + 194px);left:50%;transform:translateX(-50%)}
+.sa12.read .sa12-chip i{background:#3FCF8E;opacity:1}
+.sa12 .sa11-msg{gap:3px}
+.sa12 .sa11-msg h1{line-height:1.45}
+
+/* SA-12a 위아래: 각도 눈금 */
+.sa12a .feed img{width:474px;height:1150px;left:calc(50% - 237px);top:calc(50% - 575px);object-fit:cover;transition:transform .1s linear}
+.sa12a .sa11-msg{gap:8px}
+.sa12a-g{--k:2px;--c:97px;top:calc(50% + var(--c) - 80 * var(--k));right:0;width:130px;height:calc(160 * var(--k) + 2px);font-size:12px;line-height:1.45;font-weight:500;pointer-events:none}
+@media (max-width:540px) and (max-height:760px){.sa12a-g{--k:1.4px;--c:40px}}
+.sa12a-track{position:absolute;right:39px;top:2px;width:8px;bottom:0;background:#ffffff38}
+.sa12a-fill{position:absolute;right:39px;width:8px;background:var(--accent)}
+.sa12a-tick{position:absolute;right:35px;width:16px;height:2px;background:#ffffffe6}
+.sa12a-tick.m{top:calc(80 * var(--k))} .sa12a-tick.b{top:calc(160 * var(--k))}
+.sa12a-lab{position:absolute;right:59px;white-space:nowrap;margin-top:-8px}
+.sa12a-lab.m{top:calc(80 * var(--k))} .sa12a-lab.b{top:calc(160 * var(--k))}
+.sa12a-knob{position:absolute;right:32px;width:22px;height:22px;margin-top:-11px}
+.sa12a-arrow{top:calc(50% + 27px);left:calc(50% - 39px);width:64px;height:80px;transition:transform .5s var(--ease-out)}
+.sa12a-arrow img{width:64px;height:80px;animation:sa12bob 1.1s ease-in-out infinite}
+@keyframes sa12bob{0%,100%{transform:translateY(6px)}50%{transform:translateY(-6px)}}
+.sa12a.down .sa12a-arrow{transform:rotate(180deg)}
+.sa12a-chips{bottom:calc(48px + var(--safe-b,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;font-size:14px;line-height:1.45;white-space:nowrap}
+.sa12a-chips span{display:flex;gap:6px;padding:8px 14px;border-radius:99px;background:#0f10138c}
+.sa12a-chips b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* SA-12b 마침 (카메라 위) */
+
+/* SA-12b 마침 (다시 세우기, 밝은 화면) */
+.sa12b1{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa12b1 .body{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding-top:74px} /* 피그마 281:58090: 위에 붙이고 진행 막대는 아래 */
+.sa12b1-foot{padding-bottom:calc(32px + var(--safe-b,0px))}
+.sa12b1-top{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.sa12b1-top>.symbol{margin:-3.5px;--size:127px}
+.sa12b1-top h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.65px}
+.sa12b1-top .t p{margin:4px 0 0;font-size:16px;line-height:1.45;letter-spacing:-.16px;color:var(--text-secondary)}
+.sa12b1-prog{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.sa12b1-bar{width:280px;height:8px;border-radius:300px;background:var(--accent-subtle);overflow:hidden}
+.sa12b1-bar i{display:block;height:100%;width:0;border-radius:300px;background:var(--accent);transition:width .35s var(--ease-out)}
+.sa12b1-prog p{margin:0;font-size:13px;line-height:1.45;letter-spacing:-.13px}
+</style>
+<style>/* 03-ear.html */
+
+/* ===== 3. 주변 확인 — 귀 근처 자기장 ===== */
+.sa10,.sa10a,.sa10b{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa10 .body{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.sa10-head{display:flex;flex-direction:column;gap:8px}
+.sa10-head .lead{color:var(--text-secondary)}
+.sa10-pic{height:237px;flex:none;border-radius:12px;background:#EAEAEA;overflow:hidden;position:relative}
+.sa10-pic img,.sa10-pic video{position:absolute;width:426px;height:239px;left:calc(50% - 213px);top:-1px;object-fit:cover}
+/* 단계 카드 (Steps) — 10b·13에서도 씀 */
+.sa10-steps{display:flex;flex-direction:column;gap:6px}
+.sa10-step{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--bg-page)}
+.sa10-dot{width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--action-primary);color:#fff;font-size:11px;font-weight:600}
+.sa10-dot.on{background:var(--accent)}
+.sa10-step img{width:22px;height:22px;flex:none}
+.sa10-step.off{background:none}
+.sa10-step b{display:block;font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px}
+.sa10-step b.on{color:var(--accent)}
+.sa10-step>div>span{display:block;font-size:14px;line-height:1.45;letter-spacing:-.14px;color:var(--text-secondary);margin-top:1px}
+
+/* 측정 중 */
+.sa10a .body{display:flex;flex-direction:column;align-items:center;padding-bottom:32px;overflow:hidden}
+.sa10a-head{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.sa10a-tag{padding:6px 12px;border-radius:99px;background:var(--accent-subtle);color:var(--accent);font-size:14px;line-height:1.45;font-weight:600}
+.sa10a-t{margin:0;font-size:28px;line-height:1.38;font-weight:600;letter-spacing:-.7px}
+.sa10a-mid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:8px 0}
+.sa10a-ring{position:relative;width:200px;height:200px;flex:none}
+.sa10a-ring svg{position:absolute;inset:0;width:200px;height:200px;transform:rotate(-90deg)}
+.sa10a-ring .arc{fill:none;stroke:var(--accent);stroke-width:8;stroke-dasharray:603.19;stroke-dashoffset:0}
+.sa10a-ring .arc.run{transition:stroke-dashoffset 3s linear;stroke-dashoffset:603.19}
+.sa10a-n{position:absolute;left:0;right:0;top:56px;text-align:center;font-size:88px;line-height:1;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.sa10a-n.tick{animation:sa10tick .35s var(--ease-rise)}
+@keyframes sa10tick{from{transform:scale(.82);opacity:.4}to{transform:none;opacity:1}}
+.sa10a-s{margin:0;font-size:16px;line-height:1.45;font-weight:500;letter-spacing:-.16px;color:var(--text-secondary)}
+.sa10a-g{width:100%;flex:none;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--bg-subtle)}
+.sa10a-g p{margin:0;display:flex;justify-content:space-between;font-size:13px;line-height:1.45}
+.sa10a-g p span{color:var(--text-tertiary);letter-spacing:-.13px}
+.sa10a-g p b{font-weight:600;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.sa10a-g svg{width:100%;height:44px;display:block}
+.sa10a-g polyline{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* 마침 */
+.sa10b .body{display:flex;flex-direction:column;justify-content:flex-start;gap:24px;padding-top:74px} /* 버튼 없앰: SA-12b처럼 위에 붙임 */
+.sa10b-top{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.sa10b-sym{width:161px;height:156px;display:grid;place-items:center;flex:none}
+.sa10b-sym .symbol>img{inset:-8.6%;width:117.2%;height:117.2%}
+.sa10b-tx{display:flex;flex-direction:column;gap:4px}
+.sa10b-tx h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.65px}
+.sa10b-tx p{margin:0;font-size:16px;line-height:1.45;letter-spacing:-.16px;color:var(--text-secondary)}
+/* SA-10c: Info 배너 (피그마 프레임 없음 — App/Banner 모양을 따름) */
+.sa10c-info{word-break:keep-all;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--accent-subtle);font-size:14px;line-height:1.45;font-weight:600;letter-spacing:-.14px}
+.sa10c-info svg{width:20px;height:20px;flex:none}
+</style>
+<style>/* 04-mount.html */
+
+/* ===== 4. 휴대폰 세우기 ===== */
+.sa13,.sa03,.sa04,.sa03d{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.sa13 .body{display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.sa13-head{display:flex;flex-direction:column;gap:10px}
+.sa13-head .lead{color:var(--text-secondary)}
+.sa13-pic{height:168px;flex:none;border-radius:12px;background:#EAEAEA;overflow:hidden;position:relative}
+.sa13-pic img{position:absolute;width:396px;height:169.7px;left:calc(50% - 198px);top:-.85px;border-radius:10px;object-fit:cover}
+.sa13-step.off{background:none}
+.sa13-steps{display:flex;flex-direction:column;gap:6px}
+.sa13-step{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:12px;background:var(--bg-page);font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px}
+.sa13-dot{width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;background:var(--action-primary);color:#fff;font-size:11px;font-weight:600}
+.sa13-dot.on{background:var(--accent)}
+
+/* 세우기 공통: 본문 */
+.sa03 .body,.sa04 .body,.sa03d .body{display:flex;flex-direction:column;padding-bottom:8px}
+.sa03 .foot,.sa04 .foot{padding-top:12px}
+/* 앞 카메라 미리보기 + 인식 박스 (342×256 기준 비율) */
+.sa03-pv{position:relative;flex:none;width:100%;aspect-ratio:342/256;border-radius:12px;overflow:hidden;background:#0e0f12;margin-top:16px}
+.sa03d .sa03-pv{border-radius:20px}
+.sa03-pv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sa03-box{position:absolute;border:2px solid var(--accent);border-radius:8px;transition:border-color .35s,border-style 0s}
+.sa03-box i{position:absolute;left:4px;top:2px;padding:2px 6px;border-radius:4px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:1.45;font-weight:600;white-space:nowrap;transition:background .35s}
+.sa03-box.warn{border:2px dotted var(--danger)}
+.sa03-box.warn i{background:var(--danger)}
+.sa03-box.mon{left:30.41%;top:1.56%;width:56.73%;height:58.59%}
+.sa03-box.hand{left:12.87%;top:58.59%;width:57.31%;height:39.06%}
+.sa03-box.mouse{left:70.76%;top:76.56%;width:14.04%;height:15.63%}
+.sa03-box.mouse i{left:-2px;top:-22px}
+.sa03-rec{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:#ffffff99;border:1px solid #ffffff1f;font-size:12px;line-height:1.2;font-weight:500;color:var(--text-primary)}
+.sa03-rec img{width:14px;height:14px;animation:blink 1.2s steps(2) infinite}
+.sa03-bat{position:absolute;right:12px;top:11.5px;height:26px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;background:#0f10138c;color:#fff;font-size:12px;font-weight:500}
+.sa03-bat span{position:relative;width:25px;height:12px;flex:none}
+.sa03-bat span::before{content:"";position:absolute;left:0;top:0;width:22px;height:12px;border:1px solid #ffffff73;border-radius:3.5px;box-sizing:border-box}
+.sa03-bat span::after{content:"";position:absolute;left:23px;top:4px;width:1.5px;height:4px;border-radius:0 1px 1px 0;background:#ffffff73}
+.sa03-bat span b{position:absolute;left:2px;top:2px;width:14.8px;height:8px;border-radius:1.5px;background:#fff}
+.sa04 .sa03-pv::after{content:"";position:absolute;inset:0;background:#0f101359}
+.sa04 .sa03-pv>img{animation:sa04shake 1.1s ease-in-out infinite}
+@keyframes sa04shake{0%,100%{transform:scale(1.04) translate(0,0) rotate(0)}25%{transform:scale(1.04) translate(-4px,2px) rotate(-.6deg)}50%{transform:scale(1.04) translate(3px,-2px) rotate(.4deg)}75%{transform:scale(1.04) translate(-2px,-1px) rotate(-.3deg)}}
+/* 실시간 확인 목록 */
+.sa03-list{flex:none;margin-top:12px;border-radius:12px;background:var(--bg-subtle);overflow:hidden}
+.sa03-row{display:flex;align-items:flex-start;gap:10px;padding:16px}
+.sa03d .sa03-list{border-radius:16px}
+.sa03-row img{width:20px;height:20px;flex:none;margin-top:1.75px}
+.sa03-row b{font-size:15px;line-height:1.45;font-weight:600;letter-spacing:-.15px;white-space:nowrap}
+.sa03-row span{flex:1;text-align:right;font-size:14px;line-height:1.45;letter-spacing:-.14px;color:var(--text-secondary)}
+.sa03-row .bad{display:none} .sa03-row.warn .bad{display:block} .sa03-row.warn .ok{display:none}
+.sa03-row.warn{flex-wrap:wrap;row-gap:2px}
+.sa03-row.warn span{color:var(--danger);flex-basis:100%;text-align:left;padding-left:30px}
+.sa03-row span{transition:color .3s}
+.sa03-row.flip img{animation:sa03pop .45s var(--ease-rise)}
+@keyframes sa03pop{from{transform:scale(.5)}to{transform:none}}
+/* 연결 번호 */
+.sa03-num{flex:none;margin-top:12px;display:flex;align-items:center;gap:12px;padding:20px 16px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-default)}
+.sa03-num p{flex:1;margin:0;font-size:13px;line-height:1.45;letter-spacing:-.13px;color:var(--text-secondary)}
+.sa03-num b{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:2.24px}
+/* 배너 (App/Banner) */
+.sa04-ban{flex:none;margin-top:16px;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--warning-subtle)}
+.sa04 .sa03-pv{margin-top:28px} /* 피그마: 제목 뒤 16+12 */
+.sa04-foot{padding-left:24px;padding-right:24px}
+.sa04-foot .sa04-ban{margin-top:0;width:100%}
+.sa04-ban .bi,.sa03d-ban .bi{width:20px;height:20px;flex:none;position:relative}
+.sa04-ban .bi img{position:absolute;left:10.42%;top:14.58%;width:79.16%;height:70.84%}
+.sa03d-ban .bi img{position:absolute;inset:10.42%;width:79.16%;height:79.16%}
+.sa04-ban div,.sa03d-ban div{flex:1;display:flex;flex-direction:column;gap:2px}
+.sa04-ban b,.sa03d-ban b{font-size:14px;line-height:1.45;font-weight:600;letter-spacing:-.14px}
+.sa04-ban span,.sa03d-ban span{font-size:13px;line-height:1.45;letter-spacing:-.13px;color:var(--text-secondary)}
+.sa04-ban{animation:rise .45s var(--ease-rise) both}
+.sa03d-ban{width:100%;display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:var(--accent-subtle)}
+</style>
+<style>/* 05-exam.html */
+
+/* ===== 5. 응시 중과 종료 ===== */
+/* 응시 중 공통 틀 (SA-30~33): 헤더 48 + 미리보기 350×262 + 안내 + 토스트 자리 + 연결 번호 */
+.ex-head{flex:none;height:48px;margin-top:4px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.ex-head b{font-size:16px;line-height:1.45;font-weight:600;letter-spacing:-.16px}
+.ex-badge{padding:3px 8px;border-radius:6px;background:var(--accent);color:#fff;font-size:12px;line-height:18px;font-weight:600;letter-spacing:-.12px;white-space:nowrap;transition:background .3s}
+.ex.s-server .ex-badge{background:var(--warning)}
+.ex-main{flex:1;min-height:0;display:flex;flex-direction:column;padding:28px 20px 0} /* 피그마: 제목이 미리보기 위 */
+.ex-pv{position:relative;flex:0 1 262px;min-height:170px;width:100%;border-radius:20px;overflow:hidden;background:#0f1013;display:block;text-align:left;transition:box-shadow .3s}
+.ex-pv>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.ex-pv::after{content:"";position:absolute;inset:0;border-radius:20px;border:2px solid transparent;pointer-events:none;transition:border-color .3s}
+.ex.s-cover .ex-pv>img{opacity:0}
+.ex.s-cover .ex-pv::after{border-color:#f26b6bcc}
+.ex-off{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:12px;font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.14px;color:#ffffffb3;white-space:nowrap}
+.ex-off img{width:44px;height:44px}
+.ex.s-cover .ex-off{display:flex}
+.ex-rec{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:#ffffff99;border:1px solid #ffffff1f;font-size:12px;line-height:1.2;font-weight:500;color:var(--text-primary);white-space:nowrap}
+.ex-rec img{width:14px;height:14px;animation:exPulse 1.6s ease-in-out infinite}
+@keyframes exPulse{50%{opacity:.45}}
+.ex-pv .chip.ex-keep{position:absolute;left:12px;top:12px;display:none}
+/* 피그마 최종: 연결 끊김에도 같은 「녹화 중」 칩 */
+.ex-chips{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ex-bat{height:26px;display:flex;align-items:center;gap:6px;padding:0 10px;border-radius:99px;background:#0f10138c;color:#fff;font-size:12px;font-weight:500;white-space:nowrap;backdrop-filter:blur(8px)}
+.ex-bat .bt{position:relative;width:25px;height:12px;flex:none}
+.ex-bat .bt::before{content:"";position:absolute;left:0;top:0;width:22px;height:12px;box-sizing:border-box;border:1px solid #ffffff73;border-radius:3.5px}
+.ex-bat .bt::after{content:"";position:absolute;left:23px;top:4px;width:1.5px;height:4px;border-radius:0 1px 1px 0;background:#ffffff73}
+.ex-bat .lv{position:absolute;left:2px;top:2px;height:8px;width:14.8px;border-radius:1.5px;background:#34c759;transition:width .4s,background .3s}
+.ex-bat .bolt{width:8px;height:13px}
+.ex.s-server .ex-bat .lv{background:#fff} .ex.s-server .ex-bat .bolt{display:none}
+.ex.s-battery .ex-bat .lv{background:#ff3b30;width:3.2px} .ex.s-battery .ex-bat .bolt{display:none}
+.ex-queue{display:none}
+.ex.s-battery .ex-queue{display:inline-flex}
+.ex-txt{flex:none;margin-bottom:32px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.ex-txt h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.52px}
+.ex-txt p{margin:0;font-size:16px;line-height:1.45;letter-spacing:-.16px}
+.ex-box{flex:none;margin-top:16px;margin-bottom:auto;display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:12px;background:#ffffff0f}
+.ex-box p{margin:0;display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.45;letter-spacing:-.14px}
+.ex-box p img{width:4px;height:12px;flex:none}
+.ex-slot{flex:none;margin-top:20px}
+.ex-slot:empty{display:none}
+.ex-retry{flex:none;align-self:center;margin-top:24px}
+.ex-num{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:24px 0 calc(28px + var(--safe-b,0px));line-height:1.45}
+.ex-num span{font-size:13px;letter-spacing:-.13px}
+.ex-num b{font-size:18px;font-weight:700;letter-spacing:.72px}
+
+/* 카메라 토스트 (App/CameraToast) — 항상 미리보기 아래 한 자리, 한 개만 */
+.ex-toast{display:flex;align-items:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;background:var(--bg-media);border:1px solid #ffffff3d;backdrop-filter:blur(8px);font-size:14px;line-height:1.45;font-weight:500;letter-spacing:-.14px;color:#fff;text-align:left}
+.ex-toast .ti{width:20px;height:20px;flex:none;display:grid;place-items:center}
+.ex-toast .ti img{width:15.83px;height:15.83px}
+.ex-toast .ti img.al{height:14.17px}
+.ex-slot .ex-toast{animation:rise .45s var(--ease-rise) both}
+.sa31 .ex-toast{background:transparent}
+
+/* SA-3x 모음 */
+.sa3x .body{display:flex;flex-direction:column;gap:12px;padding:24px 20px calc(24px + var(--safe-b,0px))}
+.sa3x .ex-toast{transition:background .2s}
+.sa3x .ex-toast:active{background:#ffffff0f}
+
+/* SA-05 확인 창(피그마 프레임 없음 — 지어 씀) */
+.sa05{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,16,19,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.sa05.on{opacity:1;pointer-events:auto}
+.sa05-card{width:100%;max-width:342px;background:var(--bg-surface);color:var(--text-primary);border-radius:20px;padding:28px 20px 20px;text-align:center;transform:translateY(12px) scale(.98);transition:transform .3s var(--ease-out)}
+.sa05.on .sa05-card{transform:none}
+.sa05-card h2{margin:0;font-size:20px;line-height:1.45;font-weight:600;letter-spacing:-.4px}
+.sa05-card p{margin:6px 0 0;font-size:15px;line-height:1.5;letter-spacing:-.15px;color:var(--text-secondary)}
+.sa05-btns{display:flex;gap:8px;margin-top:24px}
+.sa05-btns .btn{flex:1;height:52px}
+.dark .sa05-btns .btn{background:var(--action-primary);color:#fff}
+.dark .sa05-btns .btn.line{background:var(--bg-surface);color:var(--text-primary)}
+
+/* 응시 끝 (SA-40, 40a, 40b) */
+.ed{background:linear-gradient(180deg,#EDF1FD 0%,#fff 42%)}
+.ed-c{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 24px;text-align:center}
+.ed-c h1{margin:0;font-size:26px;line-height:1.45;font-weight:600;letter-spacing:-.65px}
+.ed-c p{margin:0;font-size:16px;line-height:1.55;letter-spacing:-.16px;color:var(--text-secondary)}
+.ed-t{display:flex;flex-direction:column;gap:8px}
+.ed-ic{width:106px;height:106px}
+.ed-sym{margin:-3px}
+.ed-sym>img{inset:3%!important;width:94%!important;height:94%!important}
+.sa40 .ed-c{gap:24px}
+/* 피그마 311:57925 진행 링: 지름 148, 두께 10, 12시부터 시계 방향 */
+.sa40-ring{position:relative;width:148px;height:148px;flex:none;display:grid;place-items:center}
+.sa40-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.sa40-ring circle{fill:none;stroke-width:10}
+.sa40-ring .tr{stroke:var(--accent-subtle)}
+.sa40-ring .pg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:0 100}
+.ed-c .sa40-pct{margin:0;font-weight:700;color:var(--accent);line-height:1.45;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sa40-pct b{font-size:45.375px;font-weight:700} .sa40-pct small{font-size:28.875px;font-weight:700}
+.ed-ban{width:100%;display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:12px;background:var(--warning-subtle);font-size:14px;line-height:1.45;font-weight:600;letter-spacing:-.14px;text-align:left}
+.ed-ban .ti{width:20px;height:20px;flex:none;display:grid;place-items:center}
+.ed-ban .ti img{width:15.83px;height:14.17px}
+.sa40b .foot{position:relative}
+.sa40b .ed-ban{margin-bottom:16px}
+.sa40b .ed-c{margin-bottom:-64px} /* 배너가 있어도 심볼·제목은 SA-40a와 같은 자리 */
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="device">
+    <div class="phone" id="phone">
+      <div class="sb" aria-hidden="true">9:41<img class="d" src="assets/sb-icons-dark.svg" alt="" /><img class="l" src="assets/sb-icons-light.svg" alt="" /></div>
+      <!-- ===== 01-start.html ===== -->
+<section class="screen sa00" id="sa00" data-group="1. 시작과 PC 연결" data-name="SA-00 준비 중" data-node="141:49930"
+  data-when="앱을 연 직후" data-what="보호 아이콘 + 서비스 이름 + 준비 상태. 1초 안팎으로 지나가요." data-demo="심볼이 한 번 뒤집히는 걸 보이도록 3.6초 뒤 안내와 동의로 넘어가요(실제는 1초 안팎). 버튼을 눌러도 넘어가요. 심볼은 끌어서 돌릴 수 있어요.">
+  <div class="sa00-c">
+    <div class="sa00-sym" data-rise="1"><div class="symbol" data-kind="violet" style="--size:137px"><img src="assets/sa00-symbol.png?v=blue" alt="" /></div></div>
+    <h1 class="sa00-t" data-rise="2">응시 환경을<br />점검하고 있어요</h1>
+    <p class="sa00-d" data-rise="2">응시에 필요한 환경을 확인하고 있어요.</p>
+  </div>
+  <div class="foot"><button class="btn" type="button" data-go="sa01" data-rise="3">응시 접속하기</button></div>
+</section>
+
+<section class="screen sa01" id="sa01" data-group="1. 시작과 PC 연결" data-name="SA-01 안내와 동의" data-node="141:49944"
+  data-when="처음 실행" data-what="찍는 것, 보내는 것, 안 모으는 것을 아이콘 목록으로 정리. 동의 체크는 아래에 고정해 스크롤 없이 바로 찾게 해요."
+  data-demo="체크하면 SA-01a 상태(파란 테두리 + 버튼 켜짐)가 돼요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">동의</div><div class="nav-c"><b>1</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="body">
+    <div class="sa01-head" data-rise="1">
+      <h1 class="title">휴대폰을<br />측면 카메라로 써요</h1>
+      <p class="lead">이 휴대폰을 옆에 세워 두고 응시하는 모습을 찍어요.<br />시작 전에 확인해 주세요.</p>
+    </div>
+    <div class="sa01-list" data-rise="2">
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-camera.svg" alt="" /></span><div><b>촬영하는 것</b><p class="desc">손, 키보드와 마우스, 모니터, 방 안을 찍어요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-cloud.svg" alt="" /></span><div><b>영상 전송과 보관</b><p class="desc">부정행위 확인에만 쓰고 서버로 바로 보내요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-eye.svg" alt="" /></span><div><b>함께 확인하는 것</b><p class="desc">앱 전환, 블루투스, 카메라 가림, 배터리를 봐요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-lock.svg" alt="" style="width:26.95px;height:26.95px" /></span><div><b>수집하지 않는 것</b><p class="desc">통화, 메시지, 사진첩, 위치는 수집하지 않아요.<br />음성은 전형에서 설정한 경우에만 녹음해요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-plug.svg" alt="" /></span><div><b>미리 준비해 주세요</b><p class="desc">충전기를 꽂고 방해 금지 모드를 켜 주세요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="sa01-agree" type="button" role="checkbox" aria-checked="false" id="sa01Agree"><img class="off" src="assets/sa01-check-off.svg" alt="" /><img class="on" src="assets/sa01-check-on.svg" alt="" />위 내용을 읽었고 촬영에 동의해요</button>
+    <button class="btn" type="button" id="sa01Go" disabled>동의하고 시작하기</button>
+    <p class="cap">동의해야 측면 카메라를 쓸 수 있어요</p>
+  </div>
+</section>
+
+<!-- SA-01a: 체크한 상태를 목록에서 바로 열 수 있게 같은 화면을 한 번 더 둔다 -->
+<section class="screen sa01 ok" id="sa01a" data-group="1. 시작과 PC 연결" data-name="SA-01a 안내와 동의 (체크함)" data-node="141:50031"
+  data-when="동의에 체크했을 때" data-what="카드가 파란 테두리로 바뀌고 버튼이 켜져요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">동의</div><div class="nav-c"><b>1</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="body">
+    <div class="sa01-head">
+      <h1 class="title">휴대폰을<br />측면 카메라로 써요</h1>
+      <p class="lead">이 휴대폰을 옆에 세워 두고 응시하는 모습을 찍어요.<br />시작 전에 확인해 주세요.</p>
+    </div>
+    <div class="sa01-list">
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-camera.svg" alt="" /></span><div><b>촬영하는 것</b><p class="desc">손, 키보드와 마우스, 모니터, 방 안을 찍어요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-cloud.svg" alt="" /></span><div><b>영상 전송과 보관</b><p class="desc">부정행위 확인에만 쓰고 서버로 바로 보내요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-eye.svg" alt="" /></span><div><b>함께 확인하는 것</b><p class="desc">앱 전환, 블루투스, 카메라 가림, 배터리를 봐요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-lock.svg" alt="" style="width:26.95px;height:26.95px" /></span><div><b>수집하지 않는 것</b><p class="desc">통화, 메시지, 사진첩, 위치는 수집하지 않아요.<br />음성은 전형에서 설정한 경우에만 녹음해요.</p></div></div>
+      <div class="sa01-item"><span class="sa01-ic"><img src="assets/sa01-plug.svg" alt="" /></span><div><b>미리 준비해 주세요</b><p class="desc">충전기를 꽂고 방해 금지 모드를 켜 주세요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="sa01-agree" type="button" role="checkbox" aria-checked="true" data-go="sa01"><img class="off" src="assets/sa01-check-off.svg" alt="" /><img class="on" src="assets/sa01-check-on.svg" alt="" />위 내용을 읽었고 촬영에 동의해요</button>
+    <button class="btn" type="button" data-go="sa02">동의하고 시작하기</button>
+  </div>
+</section>
+
+<section class="screen dark qr sa02" id="sa02" data-group="1. 시작과 PC 연결" data-name="SA-02 PC와 연결: QR 찾기" data-node="141:50118"
+  data-when="동의 직후" data-what="뒤 카메라 전체 화면. 네모 밖은 어둡게 눌러 QR 위치에만 시선이 가게 해요. 읽히면 자동 연결(버튼 없음). 생체 인증 전형이면 연결 직후 OS 생체 인증 창."
+  data-demo="2.5초 뒤 QR을 읽어요. 네모를 누르면 바로 읽어요.">
+  <div class="feed"><img src="assets/sa02-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">PC 연결</div><div class="nav-c"><b>2</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="qr-c">
+    <h1 class="qr-t">PC 화면의<br />QR을 비춰 주세요</h1>
+    <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
+    <button type="button" class="qr-win" data-go="sa02a" aria-label="QR 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
+    <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
+    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+  </div>
+</section>
+
+<section class="screen dark qr sa02a" id="sa02a" data-group="1. 시작과 PC 연결" data-name="SA-02a PC와 연결: 연결 중" data-node="141:50165"
+  data-when="QR을 읽은 직후" data-what="모서리가 초록으로 바뀌고 네모 안에서 진행 표시." data-demo="2초 뒤 연결돼요. 처음 들어올 땐 한 번 실패(SA-02b)를 보여 줘요.">
+  <div class="feed"><img src="assets/sa02-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">PC 연결</div><div class="nav-c"><b>2</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="qr-c">
+    <h1 class="qr-t">PC 화면의<br />QR을 비춰 주세요</h1>
+    <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
+    <div class="qr-win"><div class="qr-busy"><img src="assets/sa02-spinner.svg" alt="" />연결하는 중이에요</div><img src="assets/sa02-scan-ok.svg" alt="" /></div>
+    <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
+    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+  </div>
+</section>
+
+<section class="screen dark qr sa02b" id="sa02b" data-group="1. 시작과 PC 연결" data-name="SA-02b PC와 연결: 실패" data-node="141:50214"
+  data-when="서버에 연결하지 못했을 때" data-what="아래 카메라 토스트로 원인+해결 방법. 카메라는 계속 QR을 찾아요." data-demo="네모를 누르면 QR을 다시 읽어요.">
+  <div class="feed"><img src="assets/sa02-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">PC 연결</div><div class="nav-c"><b>2</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="qr-c">
+    <h1 class="qr-t">PC 화면의<br />QR을 비춰 주세요</h1>
+    <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
+    <button type="button" class="qr-win" data-go="sa02a" aria-label="QR 다시 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
+    <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
+    <div class="qr-toast" role="alert"><img src="assets/toast-error.svg" alt="" /><span>서버에 연결하지 못했어요.<br />네트워크를 확인하고 QR을 다시 비춰 주세요.</span></div>
+    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+  </div>
+</section>
+
+<section class="screen dark qr sa02c" id="sa02c" data-group="1. 시작과 PC 연결" data-name="SA-02c PC와 연결: QR 만료" data-node="310:64789"
+  data-when="5분이 지났거나 이미 쓴 QR을 비췄을 때" data-what="SA-02b와 같은 자리의 카메라 토스트로 만료를 알리고 PC에서 새 QR을 만들게 해요. 카메라는 계속 QR을 찾아요." data-demo="네모를 누르면 새 QR을 읽은 것으로 보고 연결해요.">
+  <div class="feed"><img src="assets/sa02-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">PC 연결</div><div class="nav-c"><b>2</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+  <div class="qr-c">
+    <h1 class="qr-t">PC 화면의<br />QR을 비춰 주세요</h1>
+    <p class="qr-s">QR이 네모 안에 들어오면 자동으로 연결돼요.</p>
+    <button type="button" class="qr-win" data-go="sa02a" aria-label="새 QR 읽기(데모)"><img src="assets/sa02-scan.svg" alt="" /><span class="qr-line"></span></button>
+    <p class="qr-n">QR은 5분 동안 한 번만 쓸 수 있어요.<br />연결이 안 되면 PC에서 QR을 새로 만들어 주세요.</p>
+    <div class="qr-toast" role="alert"><img src="assets/toast-error.svg" alt="" /><span>QR이 만료됐어요.<br />PC에서 새 QR을 만들고 다시 비춰 주세요.</span></div>
+    <button class="pill inv" type="button" data-toast="주소를 직접 입력하는 창이 열려요(데모)">주소 직접 입력하기</button>
+  </div>
+</section>
+
+<!-- ===== 01b-id.html ===== -->
+<section class="screen idg" id="sa05" data-group="1-1. 본인 확인 — 신분증 촬영" data-name="SA-05 신분증 촬영: 안내" data-node="319:57956"
+  data-when="PC가 신분증 촬영 단계일 때 (휴대폰 연결 직후)" data-what="그림 한 장 + 순서 2개로 찍는 법을 먼저 보여줘요. [촬영 시작하기]를 누르면 뒤 카메라가 켜져요."
+  data-demo="[촬영 시작하기]를 누르면 신분증 맞추기(SA-05a)로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">본인 확인</div><div class="nav-c"><b>3</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+  <div class="body">
+    <div class="idg-head" data-rise="1">
+      <h1 class="title">본인 확인을 위해<br />신분증으로 확인할게요</h1>
+      <p class="lead">주민등록증, 운전면허증, 여권 중 하나를 촬영해주세요.</p>
+    </div>
+    <div class="idg-pic" data-rise="2"><img src="assets/sa05-guide.png" alt="주민등록증 그림" /></div>
+    <div class="idg-steps" data-rise="3">
+      <div class="idg-step"><i class="on">1</i><div><b class="on">책상 위에 놓기</b><p>신분증 앞면이 위로 오게 올려 두세요.<br />무늬 없는 곳이면 더 잘 찍혀요.</p></div></div>
+      <div class="idg-step off"><i>2</i><div><b>네모에 맞추기</b><p>네모 안에 들어오면 자동으로 찍혀요.<br />빛이 비치면 각도를 조금 바꿔 주세요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" type="button" data-go="sa05a" data-rise="4">촬영 시작하기</button>
+  </div>
+</section>
+
+<section class="screen dark idcam" id="sa05a" data-group="1-1. 본인 확인 — 신분증 촬영" data-name="SA-05a 신분증 촬영: 맞추는 중" data-node="319:57989"
+  data-when="[촬영 시작하기] 직후" data-what="뒤 카메라 전체 화면. 신분증 비율 네모 밖은 어둡게 눌러요. 네 모서리가 맞고 글자가 또렷하면 자동으로 찍어요."
+  data-demo="처음엔 2초 뒤 빛 반사 코칭(SA-05b)을 보여 줘요. 다시 들어오면 2.5초 뒤 자동으로 찍혀 확인(SA-05c)으로 가요. 네모나 [직접 찍기]를 누르면 바로 찍혀요.">
+  <div class="feed"><img src="assets/sa05-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">본인 확인</div><div class="nav-c"><b>3</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+  <div class="idcam-c">
+    <h1 class="idcam-t">신분증 앞면을<br />네모에 맞춰 주세요</h1>
+    <p class="idcam-s">네모 안에 들어오면 자동으로 찍혀요.</p>
+    <button type="button" class="idcam-win" data-snap aria-label="찍기(데모)">
+      <span class="idcam-card"><img src="assets/sa05-idcard.jpg" alt="" /></span>
+      <img class="idcam-frame" src="assets/sa05a-frame.svg" alt="" />
+      <span class="idcam-flash"></span>
+    </button>
+    <p class="idcam-n">휴대폰을 신분증과 나란히 들어 주세요.<br />자동으로 안 찍히면 [직접 찍기]를 눌러 주세요.</p>
+    <button class="pill inv" type="button" data-snap>직접 찍기</button>
+  </div>
+</section>
+
+<section class="screen dark idcam" id="sa05b" data-group="1-1. 본인 확인 — 신분증 촬영" data-name="SA-05b 신분증 촬영: 빛 반사" data-node="319:58010"
+  data-when="신분증에 빛이 반사될 때" data-what="같은 자리에 쓰는 다른 코칭: &quot;조금 더 가까이 대 주세요&quot;, &quot;흔들리지 않게 잡아 주세요&quot;. 칩으로 원인을 먼저 보여줘요."
+  data-demo="2.5초 뒤 반사가 사라진 걸로 보고 맞추기(SA-05a)로 돌아가요. 네모나 [직접 찍기]를 누르면 바로 찍혀요.">
+  <div class="feed"><img src="assets/sa05-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">본인 확인</div><div class="nav-c"><b>3</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+  <div class="idcam-c">
+    <h1 class="idcam-t">빛이 비쳐서<br />글자가 안 보여요</h1>
+    <p class="idcam-s">휴대폰을 조금 기울이면 돼요.</p>
+    <span class="chip"><i></i>빛 반사</span>
+    <button type="button" class="idcam-win" data-snap aria-label="찍기(데모)">
+      <span class="idcam-card"><img src="assets/sa05-idcard.jpg" alt="" /><img class="idcam-glare" src="assets/sa05b-glare.svg" alt="" /></span>
+      <img class="idcam-frame" src="assets/sa05b-frame.svg" alt="" />
+      <span class="idcam-flash"></span>
+    </button>
+    <p class="idcam-n">휴대폰을 신분증과 나란히 들어 주세요.<br />자동으로 안 찍히면 [직접 찍기]를 눌러 주세요.</p>
+    <button class="pill inv" type="button" data-snap>직접 찍기</button>
+  </div>
+</section>
+
+<section class="screen idg" id="sa05c" data-group="1-1. 본인 확인 — 신분증 촬영" data-name="SA-05c 신분증 촬영: 확인" data-node="319:58031"
+  data-when="자동으로 찍힌 직후" data-what="찍은 사진을 크게 보여주고 [이 사진으로 보내기] / [다시 찍기]. 보내면 PC가 자동으로 다음 단계로 넘어가요."
+  data-demo="[이 사진으로 보내기]를 누르면 공간 촬영 안내(SA-11)로, [다시 찍기]는 맞추기(SA-05a)로 가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-go="sa05a"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">본인 확인</div><div class="nav-c"><b>3</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+  <div class="body">
+    <div class="idg-head" data-rise="1">
+      <h1 class="title">찍은 사진을 확인해 주세요</h1>
+      <p class="lead">글자와 얼굴 사진이 또렷한지 확인해요.</p>
+    </div>
+    <div class="idg-shot"><img src="assets/sa05c-idcard-blur.jpg" alt="찍은 신분증 사진" /></div>
+    <div class="idg-steps" data-rise="3">
+      <div class="idg-step"><i class="ck"><svg viewBox="0 0 20 20"><path d="M6 10.2l2.7 2.6L14 7.4"/></svg></i><div><b>글자가 또렷한가요?</b><p>이름과 생년월일이 흐리지 않게 보여야 해요.</p></div></div>
+      <div class="idg-step"><i class="ck"><svg viewBox="0 0 20 20"><path d="M6 10.2l2.7 2.6L14 7.4"/></svg></i><div><b>얼굴 사진이 보이나요?</b><p>빛이 비치거나 손가락에 가리면 다시 찍어 주세요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" type="button" data-go="sa11" data-rise="4">이 사진으로 보내기</button>
+    <button class="btn idg-ghost" type="button" data-go="sa05a">다시 찍기</button>
+  </div>
+</section>
+
+<!-- ===== 02-space.html ===== -->
+<section class="screen sa11" id="sa11" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-11 공간 촬영: 안내" data-node="143:50055"
+  data-when="PC가 공간 촬영 단계일 때" data-what="모니토처럼 그림 한 장 + 순서 2개로 할 일을 먼저 보여줘요. [촬영 시작하기]를 누르면 뒤 카메라로 바뀌어요."
+  data-demo="[촬영 시작하기]를 누르면 한 바퀴 촬영(SA-11a)으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa11-head" data-rise="1">
+      <h1 class="title">응시 공간을 촬영해 주세요</h1>
+      <p class="lead">휴대폰을 세로로 들고 서서 찍어요.</p>
+    </div>
+    <div class="sa11-hero" data-rise="2"><video src="assets/sa11-space.mp4" poster="assets/sa11-hero.png" autoplay muted loop playsinline preload="auto" aria-label="책상 앞에 앉은 응시자와 응시 공간"></video></div>
+    <div class="sa11-steps" data-rise="3">
+      <div class="sa11-step"><i class="on">1</i><div><b class="on">360도 촬영</b><p>제자리에서 한 방향으로 천천히 돌아요.<br />화살표를 가운데 선에 맞춰요.</p></div></div>
+      <div class="sa11-step off"><i>2</i><div><b>위아래 촬영</b><p>PC 화면의 QR을 비춘 뒤, 천장까지 올렸다가<br />바닥까지 내려요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" type="button" data-go="sa11a" data-rise="4">촬영 시작하기</button>
+  </div>
+</section>
+
+<section class="screen dark sa11cam sa11-scrim sa11a" id="sa11a" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-11a 한 바퀴: 잘 도는 중" data-node="143:50156"
+  data-when="[촬영 시작하기] 직후 ~ 한 바퀴 동안" data-what="큰 안내 1줄 + 가운데 선과 화살표 + 18칸 사진 띠. 띠가 채워지는 걸로 진행이 바로 보여요. 다 돌기 전엔 버튼이 꺼져 있어요."
+  data-demo="띠가 0.45초마다 한 칸(20°)씩 차요. 6칸째에서 높이 코칭(SA-11b)을 2.4초 보여 준 뒤 이어서 돌고, 18칸이 차면 마침(SA-11c)으로 넘어가요.">
+  <div class="feed"><img class="sa11-pan" src="assets/sa11-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="abs sa11-tabs"><div class="sa11-tab on"><small>1단계</small><span>360°</span></div><div class="sa11-tab"><small>2단계</small><span>위아래</span></div></div>
+  <div class="abs sa11-msg" aria-live="polite"><h1>좋아요.<br />그대로 천천히 돌아 주세요.</h1><p>화살표를 노란 선에 맞춰 두면 사진이 채워져요.</p></div>
+  <div class="abs sa11-up"><img src="assets/sa11b-up.svg" alt="" />조금 위로</div>
+  <div class="abs sa11-band"><div class="sa11-cap"><img src="assets/sa11-feed.jpg" alt="" /></div><span class="sa11-line"></span><span class="sa11-arrow"><img class="ok" src="assets/sa11-arrow.svg" alt="" /><img class="bad" src="assets/sa11b-arrow.svg" alt="" /></span></div>
+  <div class="abs sa11-cnt"><b>9/18장</b><span>180° 돌았어요</span></div>
+  <div class="foot"><button class="btn" type="button" disabled>한 바퀴를 다 돌아 주세요</button></div>
+</section>
+
+<section class="screen dark sa11cam sa11-scrim sa11a coach h" id="sa11b" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-11b 한 바퀴: 높이 코칭" data-node="143:50233"
+  data-when="높이가 ±10°를 벗어났을 때. 같은 자리에 쓰는 다른 코칭 &quot;천천히 돌려 주세요&quot;(40°/초 초과), &quot;계속 돌려 주세요&quot;(3초 멈춤), &quot;한쪽 방향으로만 돌려 주세요&quot;(역방향)"
+  data-what="화살표가 선에서 벗어나 빨강으로 바뀌고, 위에 &quot;조금 위로&quot; 칩."
+  data-demo="높이 코칭 → 같은 자리의 다른 코칭 3개를 2초씩 보여 준 뒤, 한 바퀴 화면(SA-11a)으로 돌아가 6칸부터 이어서 돌아요.">
+  <div class="feed"><img class="sa11-pan" src="assets/sa11-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="abs sa11-tabs"><div class="sa11-tab on"><small>1단계</small><span>360°</span></div><div class="sa11-tab"><small>2단계</small><span>위아래</span></div></div>
+  <div class="abs sa11-msg" aria-live="polite"><h1>휴대폰을 조금 들어 주세요</h1><p>화살표가 노란 선에서 벗어나면 찍히지 않아요.</p></div>
+  <div class="abs sa11-up"><img src="assets/sa11b-up.svg" alt="" />조금 위로</div>
+  <div class="abs sa11-band" style="--w:119px"><div class="sa11-cap"><img src="assets/sa11-feed.jpg" alt="" /></div><span class="sa11-line"></span><span class="sa11-arrow"><img class="ok" src="assets/sa11-arrow.svg" alt="" /><img class="bad" src="assets/sa11b-arrow.svg" alt="" /></span></div>
+  <div class="abs sa11-cnt"><b>6/18장</b><span>120° 돌았어요</span></div>
+  <div class="foot"><button class="btn" type="button" disabled>한 바퀴를 다 돌아 주세요</button></div>
+</section>
+
+<section class="screen dark sa11cam sa11-scrim sa11c" id="sa11c" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-11c 한 바퀴: 마침" data-node="143:50314"
+  data-when="18칸이 모두 채워졌을 때" data-what="체크 없이 문구로 끝났음을 알리고 1.5초 뒤 위아래 단계로 자동으로 넘어가요."
+  data-demo="1.5초 뒤 위아래: PC QR 비추기(SA-12)로 넘어가요.">
+  <div class="feed"><img src="assets/sa11-feed.jpg" alt="" /></div>
+  <div class="sa11-veil"></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="abs sa11-tabs w110"><div class="sa11-tab done"><img src="assets/sa11c-done.svg" alt="" /><small>1단계</small><span>360°</span></div><div class="sa11-tab on"><small>2단계</small><span>위아래</span></div></div>
+  <div class="abs sa11-end"><h1>한 바퀴를 다 찍었어요</h1><p>이어서 위아래를 찍어요.</p></div>
+  <div class="abs sa11c-strip"><b>18/18장, 360°</b><div class="sa11c-tiles" id="sa11cTiles"></div></div>
+</section>
+
+<section class="screen dark sa11cam sa12" id="sa12" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-12 위아래: PC QR 비추기" data-node="143:50384"
+  data-when="PC에 큰 QR이 떴을 때" data-what="위아래를 찍을 기준 자리를 잡아요. QR이 읽히면 자동으로 다음으로 넘어가요."
+  data-demo="2.5초 뒤 QR을 읽어요(네모를 누르면 바로). 모서리가 초록으로 바뀌고 위아래 촬영(SA-12a)으로 넘어가요.">
+  <div class="feed"><img src="assets/sa02-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <button type="button" class="abs sa12-win" id="sa12Win" aria-label="QR 읽기(데모)"><img class="wait" src="assets/sa02-scan.svg" alt="" /><img class="ok" src="assets/sa02-scan-ok.svg" alt="" /></button>
+  <div class="abs sa11-tabs w110"><div class="sa11-tab done"><img src="assets/sa11c-done.svg" alt="" /><small>1단계</small><span>360°</span></div><div class="sa11-tab on"><small>2단계</small><span>위아래</span></div></div>
+  <div class="abs sa11-msg"><h1>PC 화면의 QR을 비춰 주세요</h1><p>QR을 비춘 자리에서 위아래로 움직여요.</p></div>
+  <span class="abs chip sa12-chip"><i></i><em style="font-style:normal" id="sa12Chip">QR 찾는 중</em></span>
+</section>
+
+<section class="screen dark sa11cam sa11-scrim sa12a" id="sa12a" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-12a 위아래: 위로" data-node="143:50436"
+  data-when="QR을 읽은 뒤" data-what="오른쪽 세로 눈금이 지금 각도를 보여줘요. 천장 80°에 닿으면 &quot;이제 천천히 아래로 내려 주세요&quot;로 바뀌어요. QR 방향에서 ±15° 벗어나면 &quot;QR 쪽을 향한 채로 움직여 주세요&quot; 토스트."
+  data-demo="각도가 천장 80°까지 올라갔다가 문구가 바뀌고 바닥 80°까지 내려가요(약 11초). 내려가는 중에 QR 방향 토스트를 한 번 보여 주고, 끝나면 마침(SA-12b)으로 넘어가요.">
+  <div class="feed"><img src="assets/sa12a-feed.jpg" alt="" /></div>
+  <div class="nav overlay"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="닫기" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="abs sa11-tabs w110"><div class="sa11-tab done"><img src="assets/sa11c-done.svg" alt="" /><small>1단계</small><span>360°</span></div><div class="sa11-tab on"><small>2단계</small><span>위아래</span></div></div>
+  <div class="abs sa11-msg" aria-live="polite"><h1 id="sa12aT">천천히 위로 들어<br />천장까지 비춰 주세요</h1><p>몸은 돌리지 말고 휴대폰만 기울여요.</p></div>
+  <div class="abs sa12a-g" id="sa12aG" aria-hidden="true">
+    <span class="sa12a-track"></span><span class="sa12a-fill" id="sa12aFill"></span>
+    <span class="sa12a-tick" style="top:0"></span><span class="sa12a-lab" style="top:0">천장 80°</span>
+    <span class="sa12a-tick m"></span><span class="sa12a-lab m">0°</span>
+    <span class="sa12a-tick b"></span><span class="sa12a-lab b">바닥 80°</span>
+    <img class="sa12a-knob" id="sa12aKnob" src="assets/sa12a-knob.svg" alt="" style="top:71px" />
+  </div>
+  <div class="abs sa12a-arrow"><img src="assets/sa12a-arrow-up.svg" alt="" /></div>
+  <div class="abs sa12a-chips"><span>위<b id="sa12aUp">45°</b></span><span>아래<b id="sa12aDn">0°</b></span><span>장면<b id="sa12aN">4장</b></span></div>
+</section>
+<section class="screen sa12b1" id="sa12b1" data-group="2. 주변 확인 — 공간 촬영" data-name="SA-12b 공간 촬영 마침" data-node="281:58087"
+  data-when="위아래까지 모두 찍었을 때 (기획 SA-12b 보내는 중 + 웹 SW-02b를 한 화면으로)" data-what="보내는 진행률을 함께 보여주고, 다음 행동(다시 세우기)을 바로 알려줘요. 두 단계 모두 체크로 끝났음을 보여줘요."
+  data-demo="전송률이 14/14까지 차고 1.2초 뒤 귀 근처 확인(SA-10)으로 넘어가요. 피그마에 버튼이 없어 자동으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">공간 촬영</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa12b1-top">
+      <div class="symbol" data-kind="check" data-loop="once" data-rise="1" style="--size:127px"><img src="assets/sa12b-done.png?v=blue" alt="" style="inset:3.5%;width:93%;height:93%" /></div>
+      <div class="t" data-rise="2"><h1>공간 촬영을 마쳤어요</h1><p>휴대폰을 다시 거치대에 세워요.</p></div>
+    </div>
+    <div class="sa11-steps" data-rise="3">
+      <div class="sa11-step"><img src="assets/sa12b-check.svg" alt="완료" /><div><b>360도 촬영</b><p>제자리에서 한 방향으로 천천히 돌아요.<br />화살표를 가운데 선에 맞춰요.</p></div></div>
+      <div class="sa11-step"><img src="assets/sa12b-check.svg" alt="완료" /><div><b>위아래 촬영</b><p>PC 화면의 QR을 비춘 뒤, 천장까지 올렸다가<br />바닥까지 내려요.</p></div></div>
+    </div>
+  </div>
+  <div class="foot sa12b1-foot"><div class="sa12b1-prog" data-rise="4"><div class="sa12b1-bar"><i id="sa12b1Bar"></i></div><p id="sa12b1Txt">촬영한 장면을 보내는 중이에요 (0/14)</p></div></div>
+</section>
+
+<!-- ===== 03-ear.html ===== -->
+<section class="screen sa10" id="sa10" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10 귀 근처 확인: 안내" data-node="144:50229"
+  data-when="PC가 자기장 확인 단계일 때(전형에서 켠 경우, 앱만)" data-what="그림으로 자세를 먼저 보여주고 3번(각 3초) 순서를 미리 알려줘요. 시작할 때와 마칠 때마다 진동."
+  data-demo="「측정 시작하기」를 누르면 측정 중 화면으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa10-head" data-rise="1">
+      <h1 class="title">귀 근처를 확인해 주세요</h1>
+      <p class="lead">휴대폰 센서로 귀에 이어폰이 있는지 확인해요.</p>
+    </div>
+    <div class="sa10-pic" data-rise="2"><video src="assets/sa10-phonecall.mp4" poster="assets/sa13-photo.jpg" autoplay muted loop playsinline preload="auto" aria-label="휴대폰을 귀에 대고 있는 모습"></video></div>
+    <div class="sa10-steps" data-rise="3">
+      <div class="sa10-step"><span class="sa10-dot on">1</span><div><b class="on">멀리 들기</b><span>휴대폰을 몸에서 멀리 들어 주세요</span></div></div>
+      <div class="sa10-step off"><span class="sa10-dot">2</span><div><b>왼쪽 귀</b><span>휴대폰 윗부분을 왼쪽 귀에 대 주세요</span></div></div>
+      <div class="sa10-step off"><span class="sa10-dot">3</span><div><b>오른쪽 귀</b><span>휴대폰 윗부분을 오른쪽 귀에 대 주세요</span></div></div>
+    </div>
+  </div>
+  <div class="foot">
+    <p class="cap">측정을 시작하고 마칠 때마다 휴대폰이 진동해요</p>
+    <button class="btn" type="button" data-go="sa10a">측정 시작하기</button>
+  </div>
+</section>
+
+<section class="screen sa10a" id="sa10a" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10a 귀 근처 확인: 측정 중" data-node="144:50320"
+  data-when="측정하는 3초 동안(1/3 → 2/3 → 3/3)" data-what="지금 할 자세 한 줄 + 큰 카운트다운. 휴대폰을 귀에 대고 있어도 곁눈으로 보이게 글자를 크게 써요."
+  data-demo="3초 카운트다운을 세 번(1/3 멀리 들기 → 2/3 왼쪽 귀 → 3/3 오른쪽 귀) 하고 마침으로 넘어가요. 시작·끝마다 진동해요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa10a-head">
+      <span class="sa10a-tag" id="sa10aTag">2/3 왼쪽 귀</span>
+      <h1 class="sa10a-t" id="sa10aT" aria-live="polite">휴대폰 윗부분을<br />왼쪽 귀에 대 주세요</h1>
+    </div>
+    <div class="sa10a-mid">
+      <div class="sa10a-ring" role="timer" aria-label="남은 시간">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="100" fill="#EDF1FD" /><circle class="arc" id="sa10aArc" cx="100" cy="100" r="96" /></svg>
+        <span class="sa10a-n" id="sa10aN">2</span>
+      </div>
+      <p class="sa10a-s" id="sa10aS">측정 중이에요.</p>
+    </div>
+    <div class="sa10a-g">
+      <p><span>자기장</span><b id="sa10aV">지금 61 µT</b></p>
+      <svg viewBox="0 0 310 44" preserveAspectRatio="none" aria-hidden="true"><polyline id="sa10aLine" points="" /></svg>
+    </div>
+  </div>
+</section>
+
+<section class="screen sa10b" id="sa10b" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10b 귀 근처 확인: 마침" data-node="144:50372"
+  data-when="3번 모두 쟀을 때(센서가 없으면 SA-10c)" data-what="결과는 PC에서 보고, 휴대폰은 다음 행동만 알려줘요."
+  data-demo="버튼 없이 2.5초 뒤 휴대폰 세우기 안내(SA-13)로 자동으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa10b-top">
+      <div class="sa10b-sym" data-rise="1"><div class="symbol" data-kind="violet" data-loop="once" style="--size:137px"><img src="assets/sa00-symbol.png?v=blue" alt="" /></div></div>
+      <div class="sa10b-tx" data-rise="2"><h1>귀 근처 확인을 마쳤어요</h1><p>휴대폰을 다시 거치대에 세워요.</p></div>
+    </div>
+    <div class="sa10-steps" data-rise="3">
+      <div class="sa10-step"><img src="assets/sa10b-check.svg" alt="완료" /><div><b>멀리 들기</b><span>휴대폰을 몸에서 멀리 들어 주세요</span></div></div>
+      <div class="sa10-step"><img src="assets/sa10b-check.svg" alt="완료" /><div><b>왼쪽 귀</b><span>휴대폰 윗부분을 왼쪽 귀에 대 주세요</span></div></div>
+      <div class="sa10-step"><img src="assets/sa10b-check.svg" alt="완료" /><div><b>오른쪽 귀</b><span>휴대폰 윗부분을 오른쪽 귀에 대 주세요</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen sa10b" id="sa10c" data-group="3. 주변 확인 — 귀 근처 자기장" data-name="SA-10c 귀 근처 확인: 센서 없음"
+  data-when="휴대폰에 자기장 센서가 없을 때" data-what="측정 없이 Info 배너로 건너뛴다고 알려 주고, 다음 행동만 안내해요. (피그마 프레임 없음 — SA-10b 모양으로 만든 화면)"
+  data-demo="버튼 없이 2.5초 뒤 휴대폰 세우기 안내(SA-13)로 자동으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">주변 확인</div><div class="nav-c"><b>4</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+  <div class="body">
+    <div class="sa10b-top">
+      <div class="sa10b-sym" data-rise="1"><div class="symbol" data-kind="violet" data-loop="once" style="--size:137px"><img src="assets/sa00-symbol.png?v=blue" alt="" /></div></div>
+      <div class="sa10b-tx" data-rise="2"><h1>귀 근처 확인을 건너뛰어요</h1><p>휴대폰을 다시 거치대에 세워요.</p></div>
+    </div>
+    <div class="sa10c-info" role="status" data-rise="3"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#3B5BDB"/><path d="M10 9v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.1" fill="#fff"/></svg><span>이 휴대폰은 자기장 센서가 없어 이 단계를 건너뛰어요</span></div>
+  </div>
+</section>
+
+<!-- ===== 04-mount.html ===== -->
+<section class="screen sa13" id="sa13" data-group="4. 휴대폰 세우기" data-name="SA-13 휴대폰 세우기: 안내" data-node="144:50439"
+  data-when="주변 확인을 마친 뒤(또는 PC 연결 직후 세팅 단계)" data-what="어디에, 어느 방향으로 세우는지 그림으로 먼저 보여줘요. 모니토 &quot;흔들리지 않게&quot; 화면처럼 핵심 2줄만."
+  data-demo="「카메라 켜고 맞추기」를 누르면 실시간 확인으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">휴대폰 세우기</div><div class="nav-c"><b>5</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body">
+    <div class="sa13-head" data-rise="1">
+      <h1 class="title">휴대폰을 거치대에 세워 주세요</h1>
+      <p class="lead">옆쪽 뒤에서 비스듬히 비추게 세워요.</p>
+    </div>
+    <div class="sa13-pic" data-rise="2"><img src="assets/sa13-photo-v2.jpg" alt="옆에 세운 휴대폰과 PC 앞에 앉은 응시자" /></div>
+    <div class="sa13-steps" data-rise="3">
+      <div class="sa13-step"><span class="sa13-dot on">1</span>앞 카메라 화면이 나를 향하게 세워요</div>
+      <div class="sa13-step off"><span class="sa13-dot">2</span><span>두 손, 키보드와 마우스, 모니터 전체가<br />한 화면에 들어오게 해요</span></div>
+      <div class="sa13-step off"><span class="sa13-dot">3</span>거치대가 없으면 책이나 컵에 기대도 돼요</div>
+    </div>
+  </div>
+  <div class="foot">
+    <button class="btn" type="button" data-go="sa03">카메라 켜고 맞추기</button>
+  </div>
+</section>
+
+<section class="screen sa03" id="sa03" data-group="4. 휴대폰 세우기" data-name="SA-03 세우기: 실시간 확인" data-node="144:50560"
+  data-when="카메라를 켠 뒤(기획 SA-03 촬영 중 기본)" data-what="미리보기 위에 무엇이 보이는지 파랑/빨강 박스로 표시하고, 아래 목록에 고칠 방법을 한 줄로 알려줘요. 각도는 PC에서도 실시간으로 확인해요."
+  data-demo="1.5초마다 빨간 항목이 하나씩 파랑으로 바뀌고, 중간에 한 번 움직임 경고(SA-04)를 보여 준 뒤 돌아와요. 모두 파랑이면 마침으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">휴대폰 세우기</div><div class="nav-c"><b>5</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body">
+    <h1 class="title">휴대폰 각도를 맞춰 주세요</h1>
+    <div class="sa03-pv">
+      <img src="assets/sa03-feed.jpg" alt="앞 카메라 미리보기" />
+      <div class="sa03-box mon warn" data-k="mon"><i>모니터</i></div>
+      <div class="sa03-box hand" data-k="hand"><i>두 손과 키보드</i></div>
+      <div class="sa03-box mouse" data-k="mouse"><i>마우스</i></div>
+      <span class="sa03-rec"><img src="assets/sa03-live-dot.svg" alt="" />녹화 중</span>
+      <span class="sa03-bat"><span><b></b></span>82%</span>
+    </div>
+    <div class="sa03-list" aria-live="polite">
+      <div class="sa03-row" data-k="hand"><img class="ok" src="assets/sa03-check.svg" alt="확인" /><img class="bad" src="assets/sa03-danger.svg" alt="고쳐야 함" /><b>두 손</b><span data-ok="확인" data-bad="손이 잘려요. 휴대폰을 조금 높여 주세요.">확인</span></div>
+      <div class="sa03-row" data-k="mouse"><img class="ok" src="assets/sa03-check.svg" alt="확인" /><img class="bad" src="assets/sa03-danger.svg" alt="고쳐야 함" /><b>키보드와 마우스</b><span data-ok="확인" data-bad="마우스가 안 보여요. 휴대폰을 조금 옆으로 돌려 주세요.">확인</span></div>
+      <div class="sa03-row warn" data-k="mon"><img class="ok" src="assets/sa03-check.svg" alt="확인" /><img class="bad" src="assets/sa03-danger.svg" alt="고쳐야 함" /><b>모니터 전체</b><span data-ok="확인" data-bad="위쪽이 잘려요. 휴대폰을 조금 뒤로 옮겨 주세요.">위쪽이 잘려요. 휴대폰을 조금 뒤로 옮겨 주세요.</span></div>
+    </div>
+    <div class="sa03-num"><p>PC 화면과 같은 번호인지<br />확인해 주세요</p><b>7448</b></div>
+  </div>
+</section>
+
+<section class="screen sa04" id="sa04" data-group="4. 휴대폰 세우기" data-name="SA-04 세우기: 움직임 경고" data-node="144:50643"
+  data-when="각도 확인 중 휴대폰이 움직일 때" data-what="배너를 미리보기 위에 올려 원인을 먼저 보여줘요."
+  data-demo="3초 동안 흔들리다 멈추면 실시간 확인으로 돌아가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">휴대폰 세우기</div><div class="nav-c"><b>5</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body">
+    <h1 class="title">휴대폰이 움직이고 있어요</h1>
+    <div class="sa03-pv">
+      <img src="assets/sa03-feed.jpg" alt="앞 카메라 미리보기" />
+      <div class="sa03-box mon"><i>모니터</i></div>
+      <div class="sa03-box hand"><i>두 손과 키보드</i></div>
+      <div class="sa03-box mouse"><i>마우스</i></div>
+      <span class="sa03-rec"><img src="assets/sa03-live-dot.svg" alt="" />녹화 중</span>
+      <span class="sa03-bat"><span><b></b></span>82%</span>
+    </div>
+    <div class="sa03-num"><p>PC 화면과 같은 번호인지<br />확인해 주세요</p><b>7448</b></div>
+  </div>
+  <div class="foot sa04-foot"><div class="sa04-ban" role="alert"><span class="bi"><img src="assets/sa04-alert.svg" alt="" /></span><div><b>손을 떼고 그대로 두세요</b><span>움직임이 멈추면 다음 단계로 넘어가요.</span></div></div></div>
+</section>
+
+<section class="screen sa03d" id="sa03d" data-group="4. 휴대폰 세우기" data-name="SA-03d 세우기: 마침" data-node="144:50712"
+  data-when="세 가지가 모두 보이고 휴대폰이 멈췄을 때" data-what="모두 파랑 체크. 버튼 없이 PC에서 다음 단계로 넘어가요."
+  data-demo="3초 뒤 PC가 응시를 시작해 응시 중 화면(SA-30)으로 넘어가요.">
+  <div class="nav"><div class="nav-row"><div class="nav-l"><button type="button" aria-label="뒤로" data-back><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div><div class="nav-t">휴대폰 세우기</div><div class="nav-c"><b>5</b><span>/5</span></div></div><div class="nav-p"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="body">
+    <h1 class="title" data-rise="1">각도 확인 완료</h1>
+    <div class="sa03-pv">
+      <img src="assets/sa03-feed.jpg" alt="앞 카메라 미리보기" />
+      <div class="sa03-box mon"><i>모니터</i></div>
+      <div class="sa03-box hand"><i>두 손과 키보드</i></div>
+      <div class="sa03-box mouse"><i>마우스</i></div>
+      <span class="sa03-rec"><img src="assets/sa03-live-dot.svg" alt="" />녹화 중</span>
+      <span class="sa03-bat"><span><b></b></span>82%</span>
+    </div>
+    <div class="sa03-list">
+      <div class="sa03-row"><img src="assets/sa03-check.svg" alt="확인" /><b>두 손</b><span>확인</span></div>
+      <div class="sa03-row"><img src="assets/sa03-check.svg" alt="확인" /><b>키보드와 마우스</b><span>확인</span></div>
+      <div class="sa03-row"><img src="assets/sa03-check.svg" alt="확인" /><b>모니터 전체</b><span>확인</span></div>
+    </div>
+    <div class="sa03-num"><p>PC 화면과 같은 번호인지<br />확인해 주세요</p><b>7448</b></div>
+  </div>
+  <div class="foot">
+    <div class="sa03d-ban" role="status" data-rise="2"><span class="bi"><img src="assets/sa03d-done.svg" alt="" /></span><div><b>이대로 두면 응시를 시작할 수 있어요</b><span>응시가 끝날 때까지 이 화면을 켜 둬요</span></div></div>
+  </div>
+</section>
+
+<!-- ===== 05-exam.html ===== -->
+<!-- 응시 중 화면 4개는 같은 틀을 스크립트가 채운다(상태 클래스 s-cover / s-server / s-battery) -->
+<section class="screen dark ex sa30" id="sa30" data-group="5. 응시 중과 종료" data-name="SA-30 응시 중" data-node="146:50425"
+  data-when="응시가 시작된 뒤" data-what="옆에 세워진 화면이 응시에 방해되지 않게 어두운 화면 + 꼭 필요한 상태(연결, 녹화, 배터리)만 보여줘요. 뒤로가기 없음."
+  data-demo="미리보기를 누를 때마다 경고 토스트를 위험도 순(빨강 → 주황 → 파랑)으로 하나씩 보여 줘요. 8초 동안 누르지 않으면 응시가 끝나 SA-40으로 넘어가요."></section>
+
+<section class="screen dark ex sa31 s-cover" id="sa31" data-group="5. 응시 중과 종료" data-name="SA-31 경고: 카메라 가림" data-node="146:50469"
+  data-when="렌즈가 가려졌을 때" data-what="미리보기를 빨간 테두리로 바꾸고 아래 토스트로 원인과 해결 방법을 함께 알려줘요."
+  data-demo="미리보기를 누르면 가림이 풀린 응시 중(SA-30)으로 돌아가요."></section>
+
+<section class="screen dark ex sa32 s-server" id="sa32" data-group="5. 응시 중과 종료" data-name="SA-32 경고: 서버 연결 끊김" data-node="146:50522"
+  data-when="서버 연결이 끊겼을 때" data-what="헤더 배지 주황, 녹화는 계속. [새 QR로 다시 연결하기] → 확인 창(SA-05)."
+  data-demo="[새 QR로 다시 연결하기] → 확인 창. [다시 연결하기]를 누르면 QR 화면(SA-02)으로 가고, 연결되면 응시 중으로 돌아와요. 확인 창은 피그마 프레임이 없어 지어 쓴 화면이에요."></section>
+
+<section class="screen dark ex sa33 s-battery" id="sa33" data-group="5. 응시 중과 종료" data-name="SA-33 경고: 배터리 부족 + 전송 대기" data-node="146:50574"
+  data-when="배터리 20% 이하, 보내지 못한 영상이 쌓였을 때" data-what="배터리 칩이 주황으로 바뀌고, 전송 대기 수를 칩으로 보여줘요."
+  data-demo="전송 대기 수가 몇 초마다 늘어요. 미리보기를 누르면 충전기를 꽂은 응시 중(SA-30)으로 돌아가요."></section>
+
+<section class="screen dark sa3x" id="sa3x" data-group="5. 응시 중과 종료" data-name="SA-3x 경고 토스트 모음" data-node="146:50627"
+  data-when="응시 중 문제가 생겼을 때" data-what="토스트는 항상 같은 자리(미리보기 아래)에 한 개만 보여요. 위험도 순서: 빨강(촬영이 안 되는 문제) → 주황(곧 문제가 될 상태) → 파랑(알림)."
+  data-demo="토스트를 누르면 응시 중 화면의 그 자리에 띄워 보여 줘요.">
+  <div class="body" id="sa3xList"></div>
+</section>
+
+<section class="screen ed sa40" id="sa40" data-group="5. 응시 중과 종료" data-name="SA-40 응시 끝: 보내는 중" data-node="146:50687"
+  data-when="응시가 끝나고 남은 영상을 보낼 때" data-what="진행률 + &quot;앱을 닫지 말아 주세요&quot;를 아래에 고정."
+  data-demo="진행률이 0%에서 100%까지 올라가고(약 5초), 다 보내면 SA-40a로 넘어가요.">
+  <div class="ed-c">
+    <div class="sa40-ring" data-rise="1">
+      <svg viewBox="0 0 148 148" aria-hidden="true"><circle class="tr" cx="74" cy="74" r="69" /><circle class="pg" id="sa40Arc" cx="74" cy="74" r="69" pathLength="100" /></svg>
+      <p class="sa40-pct"><b id="sa40Pct">0</b><small>%</small></p>
+    </div>
+    <div class="ed-t" data-rise="2">
+      <h1>응시가 끝났어요</h1>
+      <p>남은 영상 <span id="sa40Left">10</span>개를 보내고 있어요.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="ed-ban"><span class="ti"><img src="assets/sa3x-alert.svg" alt="" /></span>보내기가 끝날 때까지 앱을 닫지 말아 주세요</div>
+  </div>
+</section>
+
+<section class="screen ed sa40a" id="sa40a" data-group="5. 응시 중과 종료" data-name="SA-40a 응시 끝: 모두 보냄" data-node="146:50723"
+  data-when="모두 보냈을 때" data-what="닫아도 된다는 것만 명확하게." data-demo="[닫기]를 누르면 처음(SA-00)으로 돌아가요.">
+  <div class="ed-c">
+    <div class="symbol ed-sym" data-kind="check" data-loop="once" data-rise="1" style="--size:137px"><img src="assets/sa40a-done.png?v=blue" alt="" /></div>
+    <div class="ed-t" data-rise="2">
+      <h1>응시가 끝났어요</h1>
+      <p>이제 앱을 닫아도 돼요.</p>
+    </div>
+  </div>
+  <div class="foot"><button class="btn" type="button" data-go="sa00">닫기</button></div>
+</section>
+
+<section class="screen ed sa40b" id="sa40b" data-group="5. 응시 중과 종료" data-name="SA-40b 응시 끝: 일부 못 보냄" data-node="146:50753"
+  data-when="일부 영상을 보내지 못했을 때" data-what="몇 개인지 숫자로. 조치는 없으므로 닫기만." data-demo="[닫기]를 누르면 처음(SA-00)으로 돌아가요.">
+  <div class="ed-c">
+    <div class="symbol ed-sym" data-kind="alert" data-loop="once" data-rise="1" style="--size:137px"><img src="assets/sa40b-warn.png" alt="" /></div>
+    <div class="ed-t" data-rise="2">
+      <h1>응시가 끝났어요</h1>
+      <p>이제 앱을 닫아도 돼요.</p>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="ed-ban"><span class="ti"><img src="assets/sa3x-alert.svg" alt="" /></span>영상 2개는 서버에 보내지 못했어요</div>
+    <button class="btn" type="button" data-go="sa00">닫기</button>
+  </div>
+</section>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+  <aside class="side" aria-label="프로토타입 설명">
+    <div>
+      <p class="k" id="sGroup"></p>
+      <h1 id="sName"></h1>
+    </div>
+    <div class="note" id="sNote"></div>
+    <div class="ctl"><button type="button" id="bPrev">← 이전 화면</button><button type="button" id="bNext">다음 화면 →</button><button type="button" id="bRestart">처음부터</button></div>
+    <nav class="list" id="sList"></nav>
+  </aside>
+</div>
+<div class="mob-list"><button type="button" id="mobBtn">화면 목록</button>
+  <div class="mob-pane" id="mobPane" hidden><div class="ctl"><button type="button" id="mPrev">← 이전</button><button type="button" id="mNext">다음 →</button><button type="button" id="mClose">닫기</button></div><div id="mList"></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="symbol.js?v=20261215-blue"></script>
+<script>
+/* ===== 공용 런타임 =====
+   화면: <section class="screen [dark]" id="sa01" data-group="1. 시작과 PC 연결" data-name="SA-01 안내와 동의" data-node="141:49944" data-when="…" data-what="…">
+   - .dark 화면이면 상태 바가 흰 글자. data-nosb 면 상태 바 숨김.
+   - App.go(id) 이동, App.back() 뒤로, App.on(id, fn) 들어올 때마다, App.leave(id, fn) 나갈 때.
+   - App.later(fn, ms) 화면을 나가면 자동 취소되는 타이머, App.every(fn, ms) 반복(나가면 취소).
+   - 화면 안 .symbol 칸(data-kind="violet|check|alert", data-loop="once")은 들어올 때 3D 심볼이 붙는다(화면당 1개).
+   - [data-go="id"] 누르면 이동, [data-back] 뒤로, [data-toast="문구"] 토스트, App.buzz() 진동 흉내. */
+const App = (() => {
+  const enters = {}, leaves = {}, timers = [], hist = [];
+  let cur = null, backNav = false;
+  const $ = s => document.querySelector(s);
+  const screens = () => [...document.querySelectorAll('.screen')];
+  function fit() {
+    const d = $('#device'); if (matchMedia('(max-width:540px)').matches) { d.style.transform = ''; return; }
+    const s = Math.min(1, (innerHeight - 48) / 864); d.style.transform = s < 1 ? `scale(${s})` : '';
+    d.style.margin = s < 1 ? `${-(1 - s) * 432}px ${-(1 - s) * 195}px` : '';
+  }
+  function show(id) {
+    const el = document.getElementById(id);
+    if (!el || !el.classList.contains('screen')) return;
+    if (cur && cur !== el) { (leaves[cur.id] || []).forEach(f => f(cur)); if (!backNav) hist.push(cur.id); }
+    timers.splice(0).forEach(t => { clearTimeout(t); clearInterval(t); });
+    screens().forEach(s => { s.classList.toggle('on', s === el); s.classList.remove('back-in'); });
+    if (backNav) el.classList.add('back-in');
+    backNav = false; cur = el;
+    /* 영상: 들어온 화면 것만 처음부터 재생, 나머지는 멈춤 */
+    document.querySelectorAll('video[autoplay]').forEach(v => { if (el.contains(v)) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
+    const ph = $('#phone'); ph.classList.toggle('dark', el.classList.contains('dark')); ph.classList.toggle('nosb', el.hasAttribute('data-nosb'));
+    document.querySelector('meta[name=theme-color]').content = matchMedia('(max-width:540px)').matches ? getComputedStyle(el).backgroundColor : '#F3F4F6';
+    const sym = el.querySelector('.symbol'); if (sym && window.Symbol3D) Symbol3D.mount(sym);
+    (enters[id] || []).forEach(f => f(el));
+    sync();
+  }
+  function go(id) { location.hash = id + (document.documentElement.classList.contains('shot') ? ',shot' : ''); }
+  function back() { const id = hist.pop(); if (id) { backNav = true; go(id); } }
+  function route() {
+    const [id, flag] = location.hash.slice(1).split(',');
+    document.documentElement.classList.toggle('shot', flag === 'shot');
+    show(id || screens()[0].id);
+  }
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const every = (fn, ms) => { const t = setInterval(fn, ms); timers.push(t); return t; };
+  let toastT;
+  function toast(msg, ms = 2400) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+  function buzz() { const p = $('#phone'); p.classList.remove('buzz'); void p.offsetWidth; p.classList.add('buzz'); navigator.vibrate && navigator.vibrate(120); }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g && !g.disabled) { e.preventDefault(); go(g.dataset.go); return; }
+    if (e.target.closest('[data-back]')) { e.preventDefault(); back(); return; }
+    const t = e.target.closest('[data-toast]'); if (t) toast(t.dataset.toast);
+  });
+  // 설명판
+  function listHTML() {
+    const groups = {};
+    screens().forEach(s => (groups[s.dataset.group || '기타'] ||= []).push(s));
+    return Object.entries(groups).map(([g, l]) => `<h4>${g}</h4>` + l.map(s => { const [code, ...rest] = (s.dataset.name || s.id).split(' '); return `<a href="#${s.id}" data-id="${s.id}"><small>${code}</small>${rest.join(' ')}</a>`; }).join('')).join('');
+  }
+  function sync() {
+    document.querySelectorAll('.list a, #mList a').forEach(a => a.classList.toggle('cur', cur && a.dataset.id === cur.id));
+    if (!cur) return;
+    $('#sGroup').textContent = cur.dataset.group || '';
+    $('#sName').textContent = cur.dataset.name || cur.id;
+    const n = [];
+    if (cur.dataset.when) n.push(`<p><b>언제</b>${cur.dataset.when}</p>`);
+    if (cur.dataset.what) n.push(`<p><b>내용</b>${cur.dataset.what}</p>`);
+    if (cur.dataset.demo) n.push(`<p><b>데모</b>${cur.dataset.demo}</p>`);
+    if (cur.dataset.node) n.push(`<p><b>피그마</b><a href="https://www.figma.com/design/RTRUKL0DfI8oVwev5K2sdN/?node-id=${cur.dataset.node.replace(':', '-')}" target="_blank" rel="noopener">${cur.dataset.node}</a></p>`);
+    $('#sNote').innerHTML = n.join('');
+    const a = document.querySelector('.list a.cur'); a && a.scrollIntoView({ block: 'nearest' });
+  }
+  function step(d) { const l = screens(), i = l.indexOf(cur); go(l[Math.max(0, Math.min(l.length - 1, i + d))].id); }
+  addEventListener('DOMContentLoaded', () => {
+    $('#sList').innerHTML = listHTML(); $('#mList').innerHTML = listHTML();
+    $('#bPrev').onclick = $('#mPrev').onclick = () => step(-1);
+    $('#bNext').onclick = $('#mNext').onclick = () => step(1);
+    $('#bRestart').onclick = () => { hist.length = 0; go(screens()[0].id); };
+    $('#mobBtn').onclick = () => { $('#mobPane').hidden = !$('#mobPane').hidden; };
+    $('#mClose').onclick = () => { $('#mobPane').hidden = true; };
+    $('#mList').addEventListener('click', () => { $('#mobPane').hidden = true; });
+    addEventListener('keydown', e => { if (e.altKey && e.key === 'ArrowRight') step(1); if (e.altKey && e.key === 'ArrowLeft') step(-1); });
+    addEventListener('hashchange', route); addEventListener('resize', fit);
+    fit(); route();
+  });
+  return { go, back, on: (id, f) => (enters[id] ||= []).push(f), leave: (id, f) => (leaves[id] ||= []).push(f), later, every, toast, buzz, get current() { return cur && cur.id; } };
+})();
+</script>
+<script>/* 01-start.html */
+
+(() => {
+  App.on('sa00', () => App.later(() => App.go('sa01'), 3600));
+  const agree = document.getElementById('sa01Agree'), go = document.getElementById('sa01Go'), scr = document.getElementById('sa01');
+  const set = v => { agree.setAttribute('aria-checked', String(v)); go.disabled = !v; scr.classList.toggle('ok', v); };
+  agree.addEventListener('click', () => set(agree.getAttribute('aria-checked') !== 'true'));
+  go.addEventListener('click', () => App.go('sa02'));
+  App.on('sa01', () => set(false));
+  App.on('sa02', () => App.later(() => App.go('sa02a'), 2500));
+  let failedOnce = false;
+  App.on('sa02a', () => App.later(() => { if (!failedOnce) { failedOnce = true; App.go('sa02b'); } else App.go(window.SA_AFTER_CONNECT || 'sa11'); }, 2000));
+})();
+</script>
+<script>/* 01b-id.html */
+
+(() => {
+  window.SA_AFTER_CONNECT = 'sa05';
+  let glareShown = false, snapping = false;
+  const snap = el => {
+    if (snapping) return; snapping = true;
+    const win = el.querySelector('.idcam-win');
+    win.classList.remove('snap'); void win.offsetWidth; win.classList.add('snap');
+    App.buzz();
+    App.later(() => { snapping = false; App.go('sa05c'); }, 450);
+  };
+  ['sa05a', 'sa05b'].forEach(id => {
+    const el = document.getElementById(id);
+    el.querySelectorAll('[data-snap]').forEach(b => b.addEventListener('click', () => snap(el)));
+    App.leave(id, () => { snapping = false; el.querySelector('.idcam-win').classList.remove('snap'); });
+  });
+  App.on('sa05a', el => App.later(() => {
+    if (!glareShown) { glareShown = true; App.go('sa05b'); } else snap(el);
+  }, glareShown ? 2500 : 2000));
+  App.on('sa05b', () => App.later(() => App.go('sa05a'), 2500));
+})();
+</script>
+<script>/* 02-space.html */
+
+(() => {
+  const $ = (el, s) => el.querySelector(s);
+  /* ---- SA-11a/b 한 바퀴 ---- */
+  const N = 18, TICK = 450, PAN = 220;
+  let resumeFrom = 0;
+  function render(el, n) {
+    const band = $(el, '.sa11-band'), w = band.clientWidth - 3;
+    band.style.setProperty('--w', Math.round(w * n / N) + 'px');
+    $(el, '.sa11-cnt b').textContent = `${n}/${N}장`;
+    $(el, '.sa11-cnt span').textContent = `${n * 20}° 돌았어요`;
+    const px = `${-Math.round(PAN * n / N)}px`;
+    const img = $(el, '.sa11-pan'); img.style.setProperty('--px', px); img.style.transform = `translateX(${px})`;
+  }
+  const NORMAL = ['좋아요.<br />그대로 천천히 돌아 주세요.', '화살표를 노란 선에 맞춰 두면 사진이 채워져요.'];
+  const COACH = [['휴대폰을 조금 들어 주세요', '화살표가 노란 선에서 벗어나면 찍히지 않아요.', 'h'], ['천천히 돌려 주세요', ''], ['계속 돌려 주세요', ''], ['한쪽 방향으로만 돌려 주세요', '']];
+  function say(el, t, s) { $(el, '.sa11-msg h1').innerHTML = t; const p = $(el, '.sa11-msg p'); p.textContent = s; p.hidden = !s; }
+  function coach(el, c) {
+    el.classList.toggle('coach', !!c); el.classList.toggle('h', !!(c && c[2]));
+    if (c) { say(el, c[0], c[1]); App.buzz(); } else say(el, ...NORMAL);
+  }
+  App.on('sa11a', el => {
+    let n = resumeFrom, wait = false; const coachAt = resumeFrom ? -1 : 6; resumeFrom = 0;
+    coach(el, null); el.querySelector('.sa11-pan').style.transition = 'none'; render(el, n);
+    requestAnimationFrame(() => el.querySelector('.sa11-pan').style.transition = '');
+    App.every(() => {
+      if (wait || n >= N) return;
+      render(el, ++n);
+      if (n === coachAt) { wait = true; coach(el, COACH[0]); App.later(() => { coach(el, null); wait = false; }, 2400); }
+      if (n === N) App.later(() => App.go('sa11c'), 500);
+    }, TICK);
+  });
+  App.on('sa11b', el => {
+    render(el, 6); let i = 0; coach(el, COACH[0]);
+    App.every(() => { i++; if (i < COACH.length) coach(el, COACH[i]); else { resumeFrom = 6; App.go('sa11a'); } }, 2000);
+  });
+  /* ---- SA-11c 마침: 18칸 띠 ---- */
+  const tiles = document.getElementById('sa11cTiles');
+  tiles.innerHTML = Array.from({ length: N }, (_, i) => `<i style="background-position:${(-6.8 * i).toFixed(1)}px -33px;animation-delay:${i * 30}ms"></i>`).join('');
+  App.on('sa11c', () => App.later(() => App.go('sa12'), 1500));
+  /* ---- SA-12 QR ---- */
+  const s12 = document.getElementById('sa12'), chip = document.getElementById('sa12Chip');
+  function read() { if (s12.classList.contains('read')) return; s12.classList.add('read'); chip.textContent = 'QR을 읽었어요'; App.later(() => App.go('sa12a'), 700); }
+  document.getElementById('sa12Win').addEventListener('click', read);
+  App.on('sa12', () => { s12.classList.remove('read'); chip.textContent = 'QR 찾는 중'; App.later(read, 2500); });
+  /* ---- SA-12a 위아래 ---- */
+  const g = id => document.getElementById(id);
+  App.on('sa12a', el => {
+    let a = 0, max = 0, min = 0, travel = 0, phase = 'up', hold = 0, toasted = false;
+    el.classList.remove('down'); g('sa12aT').innerHTML = '천천히 위로 들어<br />천장까지 비춰 주세요';
+    const img = el.querySelector('.feed img');
+    const k = parseFloat(getComputedStyle(g('sa12aG')).getPropertyValue('--k')) || 2, a2y = v => (80 - v) * k;
+    const draw = () => {
+      const y = a2y(a); g('sa12aKnob').style.top = y + 'px';
+      const top = a2y(Math.max(max, a)), bot = a2y(Math.min(min, phase === 'up' ? 0 : a));
+      const f = g('sa12aFill'); f.style.top = top + 'px'; f.style.height = Math.max(0, bot - top) + 'px';
+      g('sa12aUp').textContent = Math.round(max) + '°'; g('sa12aDn').textContent = Math.round(-min) + '°';
+      g('sa12aN').textContent = (1 + Math.floor(travel / 240 * 13)) + '장';
+      img.style.transform = `translateY(${(a * 1.6).toFixed(1)}px)`;
+    };
+    
+    draw();
+    App.every(() => {
+      if (phase === 'up') { a = Math.min(80, a + 1.6); max = a; travel = a; if (a >= 80) { phase = 'hold'; g('sa12aT').textContent = '이제 천천히 아래로 내려 주세요'; el.classList.add('down'); App.buzz(); } }
+      else if (phase === 'hold') { if (++hold > 18) phase = 'down'; }
+      else if (phase === 'down') {
+        a = Math.max(-80, a - 1.6); min = Math.min(min, a); travel = 80 + (80 - a);
+        if (!toasted && a < 10) { toasted = true; App.toast('QR 쪽을 향한 채로 움직여 주세요'); }
+        if (a <= -80) { phase = 'end'; App.later(() => App.go('sa12b1'), 600); }
+      }
+      draw();
+    }, 50);
+  });
+  /* ---- SA-12b 전송률 ---- */
+  const TOTAL = 14; let sent = 0;
+  const show = (bar, txt) => { g(bar).style.width = (sent / TOTAL * 100) + '%'; g(txt).textContent = sent < TOTAL ? `촬영한 장면을 보내는 중이에요 (${sent}/${TOTAL})` : `촬영한 장면을 모두 보냈어요 (${TOTAL}/${TOTAL})`; };
+  App.on('sa12b1', () => {
+    sent = 0; show('sa12b1Bar', 'sa12b1Txt');
+    App.every(() => { if (sent < TOTAL) { sent++; show('sa12b1Bar', 'sa12b1Txt'); if (sent === TOTAL) App.later(() => App.go('sa10'), 1200); } }, 380);
+  });
+  App.leave('sa12b1', () => { sent = 0; });
+})();
+</script>
+<script>/* 03-ear.html */
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const steps = [
+    { tag: '1/3 멀리 들기', t: '휴대폰을 몸에서<br />멀리 들어 주세요', base: 44 },
+    { tag: '2/3 왼쪽 귀', t: '휴대폰 윗부분을<br />왼쪽 귀에 대 주세요', base: 61 },
+    { tag: '3/3 오른쪽 귀', t: '휴대폰 윗부분을<br />오른쪽 귀에 대 주세요', base: 58 }
+  ];
+  // 피그마 그래프 모양(0~306, 6px 간격)으로 시작해 오른쪽에서 새 값이 들어오며 흐른다
+  const seed = [22,29.4,32.7,31.9,30.7,32,34.2,33.2,27.1,19.1,14,13.3,14.1,12.7,9.5,8.3,12.3,19.9,26.4,28.7,28.5,29.7,33.5,36.7,35.2,28.9,21.8,18.1,17.5,16.5,12.7,7.9,6.7,11,17.9,22.7,24,24.8,28.3,34.1,37.7,35.9,30.1,24.7,22.6,22.1,19.2,13.2,7.5,6.6,10.7,16];
+  let ys = seed.slice(), ph = 0, base = 61;
+  const draw = () => $('sa10aLine').setAttribute('points', ys.map((y, i) => `${i * 6},${y}`).join(' '));
+  draw();
+  function graph() {
+    ph += .55;
+    const y = 22 + Math.sin(ph) * 11 + Math.sin(ph * 2.3) * 4 + (Math.random() - .5) * 3;
+    ys.push(Math.max(4, Math.min(40, y))); ys.shift(); draw();
+    $('sa10aV').textContent = `지금 ${Math.round(base + (22 - y) * .35)} µT`;
+  }
+  function phase(k) {
+    const s = steps[k], arc = $('sa10aArc'), n = $('sa10aN');
+    $('sa10aTag').textContent = s.tag; $('sa10aT').innerHTML = s.t; base = s.base;
+    $('sa10aS').textContent = '측정 중이에요.';
+    arc.classList.remove('run'); void arc.getBoundingClientRect(); arc.classList.add('run');
+    const set = v => { n.textContent = v; n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); };
+    set(3); App.buzz();
+    App.later(() => set(2), 1000);
+    App.later(() => set(1), 2000);
+    App.later(() => {
+      App.buzz();
+      $('sa10aS').textContent = k < 2 ? '좋아요. 다음 자세로 바꿔 주세요.' : '좋아요. 모두 쟀어요.';
+      App.later(() => k < 2 ? phase(k + 1) : App.go('sa10b'), k < 2 ? 1400 : 900);
+    }, 3000);
+  }
+  App.on('sa10a', () => { App.every(graph, 110); phase(0); });
+  /* SA-10b·10c: 버튼 없이 자동으로 휴대폰 세우기 안내로 */
+  ['sa10b', 'sa10c'].forEach(id => App.on(id, () => App.later(() => App.go('sa13'), 2500)));
+})();
+</script>
+<script>/* 04-mount.html */
+
+(() => {
+  const scr = document.getElementById('sa03');
+  const set = (k, ok) => {
+    scr.querySelectorAll(`[data-k="${k}"]`).forEach(el => {
+      const was = !el.classList.contains('warn');
+      el.classList.toggle('warn', !ok);
+      if (el.classList.contains('sa03-row')) {
+        const s = el.querySelector('span'); s.innerHTML = ok ? s.dataset.ok : s.dataset.bad;
+        if (was !== ok) { el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip'); }
+      }
+    });
+  };
+  let moved = false;               // 움직임 경고(SA-04)를 이미 한 번 보여 줬는지
+  App.on('sa13', () => { moved = false; });
+  App.on('sa03', () => {
+    if (!moved) {
+      // 처음: 셋 다 빨강 → 두 손, 키보드와 마우스 차례로 파랑 → 움직임 경고
+      ['hand', 'mouse', 'mon'].forEach(k => set(k, false));
+      App.later(() => set('hand', true), 1500);
+      App.later(() => set('mouse', true), 3000);
+      App.later(() => { moved = true; App.go('sa04'); }, 4500);
+    } else {
+      // 경고 뒤 돌아옴: 모니터만 남아 있다가 파랑 → 마침
+      set('hand', true); set('mouse', true); set('mon', false);
+      App.later(() => set('mon', true), 1800);
+      App.later(() => App.go('sa03d'), 3000);
+    }
+  });
+  App.on('sa04', () => { moved = true; App.later(() => App.go('sa03'), 3000); });
+  App.on('sa03d', () => App.later(() => App.go('sa30'), 3000));
+})();
+</script>
+<script>/* 05-exam.html */
+
+(() => {
+  // 피그마 SA-3x 모음 순서 그대로. tone: err 빨강 / warn 주황 / info 파랑, st: 미리보기·칩 상태
+  const TOASTS = [
+    { tone: 'err', text: '카메라가 가려져 있어요.<br />렌즈 앞을 확인해 주세요.', st: 's-cover' },
+    { tone: 'warn', text: '서버와 연결이 끊겼어요.<br />영상은 휴대폰에 보관했다가 연결되면 보내요.', st: 's-server' },
+    { tone: 'warn', text: '배터리가 18% 남았어요.<br />충전기를 연결해 주세요.', st: 's-battery' },
+    { tone: 'warn', text: '블루투스 오디오 기기(Galaxy Buds2 Pro)가<br />연결돼 있어요. 연결을 끊어 주세요.' },
+    { tone: 'warn', text: '화면 분할을 꺼 주세요.<br />이 앱만 전체 화면으로 써야 해요.' },
+    { tone: 'info', text: '마이크 권한이 없어 소리 없이 녹화하고 있어요' },
+    { tone: 'warn', text: '저장 공간이 부족해 보내지 못한 영상 2개를 지웠어요' },
+    { tone: 'err', text: '카메라를 시작하지 못했어요.<br />잠시 후 자동으로 다시 시도해요.', st: 's-cover' },
+    { tone: 'info', text: 'QR 쪽을 향한 채로 움직여 주세요' },
+  ];
+  const ICON = { err: '<img src="assets/toast-error.svg" alt="오류" />', warn: '<img class="al" src="assets/sa3x-alert.svg" alt="주의" />', info: '<img src="assets/sa3x-info.svg" alt="알림" />' };
+  const toastHTML = (t, html) => `<span class="ti">${ICON[t.tone]}</span><span>${html || t.text}</span>`;
+  const RANK = { err: 0, warn: 1, info: 2 };
+  const ORDER = TOASTS.map((t, i) => i).sort((a, b) => RANK[TOASTS[a].tone] - RANK[TOASTS[b].tone] || a - b);
+
+  const frame = ({ toast = '', extra = '' } = {}) => `
+    <div class="ex-head"><b>응시 측면 카메라</b><span class="ex-badge">${'연결됨'}</span></div>
+    <div class="ex-main">
+      <div class="ex-txt" data-rise="1"><h1>응시 중이에요</h1><p>휴대폰은 건드리지 말고 그대로 둬요.</p></div>
+      <button type="button" class="ex-pv" aria-label="측면 카메라 미리보기">
+        <img src="assets/sa30-preview.jpg" alt="" />
+        <span class="ex-off"><img src="assets/sa31-camera-off.svg" alt="" />화면이 보이지 않아요</span>
+        <span class="ex-rec"><img src="assets/sa30-livedot.svg" alt="" />녹화 중</span>
+        <span class="chip rec ex-keep"><i></i>녹화 중</span>
+        <span class="ex-chips">
+          <span class="ex-bat"><span class="bt"><i class="lv"></i></span><span class="pc">82%</span><img class="bolt" src="assets/sa30-bolt.svg" alt="" /></span>
+          <span class="chip ex-queue">↑ 전송 대기 <span class="q">3</span></span>
+        </span>
+      </button>
+      <div class="ex-box" data-rise="2">
+        <p><img src="assets/sa30-bullet.svg" alt="" />화면을 끄거나 다른 앱으로 바꾸면 기록돼요</p>
+        <p><img src="assets/sa30-bullet.svg" alt="" />응시가 끝나면 촬영이 저절로 멈춰요</p>
+      </div>
+      <div class="ex-slot" role="status" aria-live="polite">${toast}</div>
+      ${extra}
+      <div class="ex-num"><span>연결 번호</span><b>7448</b></div>
+    </div>`;
+  const $ = id => document.getElementById(id);
+  const T = (i, html) => `<div class="ex-toast">${toastHTML(TOASTS[i], html)}</div>`;
+
+  $('sa30').innerHTML = frame();
+  $('sa31').innerHTML = frame({ toast: T(0, '카메라가 가려져 있어요. 렌즈 앞을 확인해 주세요.') });
+  $('sa32').innerHTML = frame({ toast: T(1, '서버와 연결이 끊겼어요. <br />영상은 휴대폰에 보관했다가 연결되면 보내요.'),
+    extra: '<button class="pill inv ex-retry" type="button" id="sa32Retry">새 QR로 다시 연결하기</button>' }) +
+    `<div class="sa05" id="sa05" role="dialog" aria-modal="true" aria-labelledby="sa05T">
+      <div class="sa05-card"><h2 id="sa05T">다시 연결할까요?</h2><p>촬영이 잠시 멈춰요</p>
+        <div class="sa05-btns"><button class="btn line" type="button" id="sa05No">취소</button><button class="btn" type="button" id="sa05Yes">다시 연결하기</button></div>
+      </div></div>`;
+  $('sa33').innerHTML = frame({ toast: T(2, '배터리가 18% 남았어요. 충전기를 연결해 주세요.') });
+  $('sa32').querySelector('.ex-badge').textContent = '연결 확인중';
+  $('sa33').querySelector('.ex-bat .pc').textContent = '18%';
+  $('sa3xList').innerHTML = TOASTS.map((t, i) => `<button type="button" class="ex-toast" data-i="${i}">${toastHTML(t)}</button>`).join('');
+
+  // SA-30: 미리보기 탭 → 다음 경고 토스트(위험도 순), 8초 손대지 않으면 응시 끝
+  const s30 = $('sa30'), slot = s30.querySelector('.ex-slot');
+  let step = -1, endT;
+  const setState = st => { s30.classList.remove('s-cover', 's-server', 's-battery'); st && s30.classList.add(st);
+    s30.querySelector('.ex-badge').textContent = st === 's-server' ? '연결 확인중' : '연결됨';
+    s30.querySelector('.ex-bat .pc').textContent = st === 's-battery' ? '18%' : '82%'; };
+  const showToast = i => { slot.innerHTML = i == null ? '' : T(i); setState(i == null ? null : TOASTS[i].st); };
+  const arm = () => { clearTimeout(endT); endT = App.later(() => App.go('sa40'), 8000); };
+  s30.querySelector('.ex-pv').addEventListener('click', () => {
+    step = (step + 1) % (ORDER.length + 1);
+    showToast(step === ORDER.length ? null : ORDER[step]); arm();
+  });
+  let pending = null;
+  $('sa3xList').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; pending = +b.dataset.i; App.go('sa30'); });
+  App.on('sa30', () => {
+    if (pending != null) { step = ORDER.indexOf(pending); showToast(pending); pending = null; } else { step = -1; showToast(null); }
+    arm();
+  });
+
+  // 경고 화면: 미리보기를 누르면 문제가 풀린 응시 중으로
+  ['sa31', 'sa33'].forEach(id => $(id).querySelector('.ex-pv').addEventListener('click', () => App.go('sa30')));
+  // SA-33: 전송 대기 수가 쌓인다
+  App.on('sa33', el => { let q = 3; const n = el.querySelector('.q'); n.textContent = q; App.every(() => { n.textContent = ++q; }, 4000); });
+
+  // SA-32 → SA-05 확인 창
+  const dlg = $('sa05');
+  const close = () => dlg.classList.remove('on');
+  $('sa32Retry').addEventListener('click', () => { dlg.classList.add('on'); $('sa05Yes').focus(); });
+  $('sa05No').addEventListener('click', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  let prevAfter, reconnecting = false;
+  $('sa05Yes').addEventListener('click', () => {
+    close(); reconnecting = true; prevAfter = window.SA_AFTER_CONNECT; window.SA_AFTER_CONNECT = 'sa30'; App.go('sa02');
+  });
+  App.leave('sa32', close);
+  const restore = () => { if (reconnecting) { reconnecting = false; window.SA_AFTER_CONNECT = prevAfter; } };
+  App.on('sa30', restore); App.on('sa00', restore);
+
+  // SA-40: 진행률 0 → 100%, 남은 영상 10개에서 줄어듦(60%일 때 4개 — 피그마 값)
+  App.on('sa40', el => {
+    const pct = $('sa40Pct'), left = $('sa40Left'), dur = 5000, t0 = performance.now();
+    const arc = $('sa40Arc');
+    pct.textContent = '0'; left.textContent = '10'; arc.style.strokeDasharray = '0 100';
+    const tick = () => {
+      if (App.current !== 'sa40') return;
+      const k = Math.min(1, (performance.now() - t0) / dur), p = Math.round(100 * (1 - Math.pow(1 - k, 1.6)));
+      arc.style.strokeDasharray = p + ' 100'; pct.textContent = p; left.textContent = Math.max(0, Math.round(10 * (1 - p / 100)));
+      if (k < 1) requestAnimationFrame(tick); else App.later(() => App.go('sa40a'), 700);
+    };
+    requestAnimationFrame(tick);
+  });
+})();
+</script>
+</body>
+</html>
