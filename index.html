@@ -1191,7 +1191,7 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><canvas id="field"></canvas></div>
+<div class="bg" aria-hidden="true"><canvas id="field"></canvas></div>
 
 <header class="top">
   <div class="brand">
@@ -2648,53 +2648,68 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="symbol.js?v=20261215-blue"></script>
 <script>
-/* ===== 배경 점 (sequencehq.com 톤) =====
-   - 오른쪽 위로 비스듬히 올라가는 촘촘한 점 띠(남보라 → 파랑, 고운 점)와 왼쪽 아래에 성기게 흩어진 큰 보라 점.
-   - 띠의 점은 오른쪽 위로 천천히 흐른다. (마우스 반응 · 단계 표식은 2026-12-21 요청으로 뺌)
-   - 화면이 바뀌면 점이 한 번 반짝인다. 동작 줄이기 설정이면 멈춘 그림만 그린다. */
+/* ===== 배경 (sequencehq.com 첫 화면 톤 · 세로 줄무늬 유리) =====
+   - 흰 바탕 뒤에 하늘색 · 라벤더 번짐이 있고, 그 앞을 폭이 고르지 않은 세로 골 유리가 덮은 그림.
+   - 골 하나하나가 뒤의 번짐을 좁게 눌러 비춰서 세로 빛줄기처럼 보인다. 번짐은 아주 천천히 떠다닌다.
+   - 화면이 바뀌면 빛이 한 번 살짝 밝아진다. 동작 줄이기 설정이면 멈춘 그림만 그린다.
+   - 이전 점 배경은 sa/bak/shell.before-glassbg.html 에 있다. (2026-12-21) */
 const BgField=(()=>{
-  const cv=document.getElementById('field'), ctx=cv.getContext('2d'); let W=0,H=0,dpr=1, pts=[], last=0, boost=0, born=0;
+  const cv=document.getElementById('field'), ctx=cv.getContext('2d');
+  const src=document.createElement('canvas'), sx=src.getContext('2d');
+  let W=0,H=0,dpr=1,SW=0,SH=0, flutes=[], boost=0, last=0;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let seed=20261221; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }; const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3;};
-  const STOPS=[[0,[143,86,238]],[.45,[124,104,240]],[1,[70,132,240]]], NB=14, COLS=[];
-  for(let i=0;i<NB;i++){ const t=i/(NB-1); const k=t<STOPS[1][0]?0:1; const [t0,c0]=STOPS[k],[t1,c1]=STOPS[k+1], f=(t-t0)/(t1-t0); COLS.push(`rgb(${c0.map((v,j)=>Math.round(v+(c1[j]-v)*f)).join(',')})`); }
-  // 띠: 아래 가운데(0.40W, 1.04H) → 오른쪽 위(1.05W, 0.04H)
-  let P0, P1, D, N, L;
-  const band=(t,o)=>[P0[0]+D[0]*t+N[0]*o, P0[1]+D[1]*t+N[1]*o];
-  const make=()=>{ seed=20261221; const k=Math.min(1.6,(W*H)/(1440*900)); pts=[];
-    P0=[W*.40,H*1.04]; P1=[W*1.05,H*.04]; L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]); D=[(P1[0]-P0[0]),(P1[1]-P0[1])]; N=[-D[1]/L,D[0]/L];
-    // 1) 촘촘한 띠 (고운 점)
-    for(let i=0,n=Math.round(7200*k);i<n;i++){ const t=Math.pow(rnd(),.8); const g=gauss(); const o=g*W*.07*(.5+.7*t);
-      const near=Math.exp(-(g*g)/2.4);
-      pts.push({band:1,t,o,sp:.004+rnd()*.008,sz:rnd()<.86?1.1:1.7,a:(.35+rnd()*.55)*(.3+.7*near),ph:rnd()*6.283,w:.5+rnd()}); }
-    // 2) 왼쪽 아래 큰 보라 점 (성김)
-    for(let i=0,n=Math.round(520*k);i<n;i++){ const x=W*Math.pow(rnd(),1.35)*.62; const y=H*(1-Math.pow(rnd(),1.25)*.78);
-      pts.push({band:0,x,y,sz:rnd()<.55?2:2.8,a:.35+rnd()*.5,ph:rnd()*6.283,w:.4+rnd()*.8,b:Math.min(5,Math.round(x/W*8))}); }
-    // 3) 띠 바깥에 흩어진 고운 점
-    for(let i=0,n=Math.round(700*k);i<n;i++){ const x=rnd()*W, y=H*(.15+rnd()*.85);
-      pts.push({band:0,x,y,sz:1.2,a:.18+rnd()*.3,ph:rnd()*6.283,w:.5+rnd(),b:Math.min(NB-1,Math.round(x/W*(NB-1)))}); }
-  };
-  const draw=(time,dt=0)=>{ ctx.clearRect(0,0,W,H); const intro=reduce?1:Math.min(1,(time-born)/1600); let cb=-1;
-    for(const p of pts){ let bx,by,b;
-      if(p.band){ if(!reduce){ p.t+=p.sp*dt*(1+boost*2); if(p.t>1) p.t-=1; } [bx,by]=band(p.t,p.o); b=Math.min(NB-1,Math.max(0,Math.round(bx/W*(NB-1)))); }
-      else { bx=p.x; by=p.y; b=p.b; }
-      const wx=Math.sin(time*.0005*p.w+p.ph)*2.5, wy=Math.cos(time*.0004*p.w+p.ph)*2;
-      const x=bx+wx, y=by+wy;
-      if(x<-4||x>W+4||y<-4||y>H+4) continue;
-      const rise=Math.min(1,Math.max(0,intro*1.8-(1-y/H)*.8));
-      const tw=.72+.28*Math.sin(time*.0011*p.w+p.ph);
-      const fade=p.band?Math.min(1,p.t*6,(1-p.t)*10):1;
-      ctx.globalAlpha=Math.min(1,p.a*tw*rise*fade*(1+boost*.6));
-      if(b!==cb){ cb=b; ctx.fillStyle=COLS[b]; }
-      const s=p.sz; ctx.fillRect(x-s/2,y-s/2,s,s); }
-    ctx.globalAlpha=1; };
-  const resize=()=>{ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); make(); draw(performance.now()); };
-  const api={running:!reduce, recolor(){}, loop(){ last=performance.now(); born=last; const f=(now)=>{ if(!api.running) return; const dt=Math.min(.05,(now-last)/1000); last=now; boost*=.95; draw(now,dt); requestAnimationFrame(f); }; requestAnimationFrame(f); },
-    burst(){ boost=1; } };
-  addEventListener('resize',()=>{clearTimeout(api._r);api._r=setTimeout(resize,150);});
+  let seed=20261221; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  /* 번짐: x,y(화면 비율) · 반지름(화면 높이 비율) · 색 · 진하기 · 떠다니는 폭과 속도 */
+  const BLOBS=[
+    {x:.02,y:.30,r:.55,c:[214,206,248],a:.85,dx:.03,dy:.06,s:.07},
+    {x:.07,y:.62,r:.42,c:[176,212,248],a:.95,dx:.03,dy:.08,s:.09},
+    {x:.27,y:.98,r:.40,c:[170,208,248],a:.9, dx:.04,dy:.04,s:.06},
+    {x:.16,y:.05,r:.30,c:[222,232,252],a:.7, dx:.04,dy:.03,s:.05},
+    {x:.88,y:.40,r:.38,c:[214,208,248],a:.75,dx:.03,dy:.07,s:.08},
+    {x:.99,y:.80,r:.46,c:[168,210,250],a:.95,dx:.02,dy:.06,s:.07},
+    {x:.80,y:1.02,r:.30,c:[200,226,252],a:.8, dx:.04,dy:.03,s:.05},
+    {x:.62,y:.10,r:.26,c:[232,236,253],a:.55,dx:.05,dy:.03,s:.04}];
+  function resize(){
+    dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight;
+    cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+    SW=Math.ceil(W/6); SH=Math.ceil(H/6); src.width=SW; src.height=SH;
+    flutes=[]; seed=20261221; let x=0;
+    while(x<W){ const w=26+rnd()*58; flutes.push({x,w,k:1.8+rnd()*1.4,off:(rnd()-.5)*w*.8,hi:.10+rnd()*.14}); x+=w; }
+  }
+  function paintSource(t){
+    sx.fillStyle='#fff'; sx.fillRect(0,0,SW,SH);
+    for(const b of BLOBS){
+      const x=(b.x+Math.sin(t*b.s+b.x*9)*b.dx)*SW, y=(b.y+Math.cos(t*b.s*.8+b.y*7)*b.dy)*SH, r=b.r*SH*1.25;
+      const a=Math.min(1,b.a*.82*(1+boost*.35)), g=sx.createRadialGradient(x,y,0,x,y,r), c=b.c.join(',');
+      g.addColorStop(0,`rgba(${c},${a})`); g.addColorStop(.55,`rgba(${c},${a*.45})`); g.addColorStop(1,`rgba(${c},0)`);
+      sx.fillStyle=g; sx.fillRect(0,0,SW,SH);
+    }
+  }
+  function draw(t){
+    paintSource(t);
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+    for(const f of flutes){
+      /* 골 하나가 자기 폭보다 k배 넓은 곳을 좌우를 뒤집어 눌러 담는다 */
+      const cx=f.x+f.w/2+f.off, sw=f.w*f.k, s0=Math.max(0,(cx-sw/2)/6), s1=Math.min(SW,(cx+sw/2)/6);
+      ctx.save(); ctx.translate(f.x+f.w,0); ctx.scale(-1,1);
+      ctx.drawImage(src,s0,0,Math.max(.5,s1-s0),SH,0,0,f.w+.6,H); ctx.restore();
+      const g=ctx.createLinearGradient(f.x,0,f.x+f.w,0);
+      g.addColorStop(0,`rgba(255,255,255,${f.hi})`); g.addColorStop(.18,'rgba(255,255,255,0)');
+      g.addColorStop(.8,'rgba(255,255,255,0)'); g.addColorStop(1,`rgba(140,160,210,${f.hi*.22})`);
+      ctx.fillStyle=g; ctx.fillRect(f.x,0,f.w+.6,H);
+    }
+    /* 위아래 흰 안개 · 가운데를 밝게 두어 글이 잘 읽히게 */
+    const v=ctx.createLinearGradient(0,0,0,H); v.addColorStop(0,'rgba(255,255,255,.55)'); v.addColorStop(.35,'rgba(255,255,255,.15)'); v.addColorStop(.75,'rgba(255,255,255,0)'); v.addColorStop(1,'rgba(255,255,255,.25)');
+    ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+    const c=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.42); c.addColorStop(0,'rgba(255,255,255,.55)'); c.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=c; ctx.fillRect(0,0,W,H);
+  }
+  addEventListener('resize',()=>{ resize(); if(!api.running) draw(0); });
   resize();
-  if(api.running) api.loop(); else draw(1e9);
-  document.fonts&&document.fonts.ready.then(()=>{ if(!api.running) draw(1e9); });
+  const api={running:!reduce, recolor(){},
+    loop(){ last=performance.now(); const f=(now)=>{ if(!api.running) return; const dt=Math.min(.05,(now-last)/1000); last=now; boost*=Math.pow(.2,dt); draw(now/1000); requestAnimationFrame(f); }; requestAnimationFrame(f); },
+    burst(){ boost=1; } };
+  if(api.running) api.loop(); else draw(0);
   return api; })();
 </script>
 <script>
