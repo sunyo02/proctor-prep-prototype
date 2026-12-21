@@ -13,7 +13,7 @@
   --text-primary:#16171B; --text-secondary:#596070; --text-tertiary:#8A8F9B; --text-inverse:#FFFFFF;
   --action-primary:#16171B; --action-hover:#2B2D33; --action-disabled:#D3D6DC;
   --success:#178A4C; --success-subtle:#E7F5EC; --warning:#E3722C; --warning-subtle:#FDF3E4; --danger:#D23A3A; --danger-subtle:#FCEDED;
-  --accent:#3B5BDB; --accent-subtle:#EDF1FD; --accent-border:#B9C6F4;
+  --accent:#145FE4; --accent-subtle:#EBF1FD; --accent-border:#ADC7F6;
   --core-accent:#0064E0; /* 피그마 core/accent: 완료 체크·번호 배지·링크 일부 */
   --shadow-card:0 8px 28px rgba(23,25,33,.07);
   --shadow-btn:0 4px 6px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.08);
@@ -33,15 +33,15 @@ img{display:block}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ===== 배경 (BgSignalField · 움직임) — proctor-entry-consent-261210 배경과 같은 동작 =====
-   강조색 옅은 번짐 3개가 천천히 떠다니고, 캔버스 점 띠가 왼쪽 아래 → 오른쪽 위로 흐른다. 색은 accent 변수만 쓴다. */
+   톤 레퍼런스 sequencehq.com: 흰 바탕에 왼쪽 아래 라벤더 · 오른쪽 하늘색 번짐. 점은 아래 BgField 스크립트 설명 참고. */
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg-surface)}
 .wash{position:absolute;border-radius:50%;filter:blur(110px);will-change:transform}
-.w1{width:64vw;height:72vh;left:-22vw;top:-32vh;background:var(--accent-subtle);animation:drift1 22s ease-in-out infinite alternate}
-.w2{width:64vw;height:80vh;right:-20vw;bottom:-32vh;background:var(--accent-subtle);animation:drift2 26s ease-in-out infinite alternate}
-.w3{width:56vw;height:60vh;left:-16vw;bottom:-30vh;background:var(--accent-border);opacity:.32;animation:drift3 30s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(6vw,4vh) scale(1.06)}}
-@keyframes drift2{to{transform:translate(-5vw,-3vh) scale(1.08)}}
-@keyframes drift3{to{transform:translate(4vw,-4vh) scale(.96)}}
+.w1{width:70vw;height:80vh;left:-24vw;bottom:-34vh;background:#EEE8FD;opacity:.9;animation:drift1 24s ease-in-out infinite alternate}
+.w2{width:62vw;height:86vh;right:-22vw;bottom:-26vh;background:#E4EEFB;opacity:.95;animation:drift2 28s ease-in-out infinite alternate}
+.w3{width:48vw;height:46vh;left:30vw;top:-30vh;background:#F6F4FE;opacity:.7;animation:drift3 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(5vw,-3vh) scale(1.05)}}
+@keyframes drift2{to{transform:translate(-4vw,-4vh) scale(1.06)}}
+@keyframes drift3{to{transform:translate(-4vw,3vh) scale(.96)}}
 #field{position:absolute;inset:0;width:100%;height:100%}
 
 /* ===== 상단 바 (TopBar) ===== */
@@ -678,59 +678,67 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 </style>
 <style>/* 05-face.html */
 
-/* 05 얼굴·귀 확인 — 피그마 섹션 40:5347 (R3-A 0 90:35415 · 1 40:5350 · 2 40:6141 · 3 40:6943 · 오른쪽 귀 108:39208 · 4 40:7747)
-   .fa-* 는 이 파일 화면들이 같이 쓰는 틀. 모두 카드형(왼쪽 카메라 560×536 + 오른쪽 안내). 2026-12-14 「Section 1」(264:57948) 카드형 시안으로 통일 */
-.fa-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.fa-ring circle{fill:none}
-.fa-ring .tr{stroke:var(--border-default)}
-.fa-ring .pg{stroke:var(--accent);stroke-dasharray:100 100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:center;transition:stroke-dashoffset var(--dur,3s) var(--ease-out),stroke .45s var(--ease-out)}
-.fa-ring.done .pg{stroke:var(--success)}
+/* ===== 전체 화면 가이드 틀 (.fg-*) — 촬영 단계 공용 (05 얼굴·귀 · 07 안경·손목 · 09 자기장·공간·거치)
+   기준: 피그마 「2차」 페이지 06 · 얼굴·귀 확인 대안 원형 시안(415:66416 · 66428 · 66454 · 66482).
+   한 화면에 안내 하나: 큰 화면(원 또는 넓은 화면) + 둘레 진행 링 + 큰 지시 한 줄 + 단계 칩. 다 되면 링이 초록으로 차고 체크.
+   2026-12-18 피드백 「가이드가 화면 일부에 작게 보이지 않게, 한 스텝에 하나의 가이드」로 카드형에서 바꿈. 예전 카드형은 _removed/*-card-261218.html */
+.fg-wrap{display:flex;flex-direction:column;align-items:center;margin-top:10px}
+.fg-stage{position:relative;flex:none}
+.fg-stage.round{width:440px;height:440px}
+.fg-stage.round.sm{width:300px;height:300px}
+.fg-stage.wide{width:720px;height:405px}
+.fg-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fg-ring .tr,.fg-ring .pg{fill:none;stroke-width:6}
+.fg-ring .tr{stroke:var(--border-default)}
+.fg-ring .pg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke .4s var(--ease-out)}
+.fg-ring.ok .pg{stroke:var(--success)}
+.fg-ring.warn .pg{stroke:var(--warning)}
+.fg-cam{position:absolute;overflow:hidden;background:var(--bg-media)}
+.round .fg-cam{inset:18px;border-radius:50%}
+.wide .fg-cam{inset:12px;border-radius:20px}
+.fg-cam .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s var(--ease-out)}
+.fg-cam .flip{transform:scaleX(-1)}
+.fg-cam::after{content:'';position:absolute;inset:0;background:rgba(15,16,19,.45);opacity:0;transition:opacity .45s var(--ease-out);pointer-events:none}
+.fg-stage.done .fg-cam::after{opacity:1}
+.fg-flash{position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
+.round .fg-flash{inset:18px;border-radius:50%}
+.wide .fg-flash{inset:12px;border-radius:20px}
+.fg-flash.on{animation:fgFlash .5s ease-out}
+@keyframes fgFlash{0%{opacity:.85}100%{opacity:0}}
+.fg-ok{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:#fff;display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s var(--ease-rise)}
+.fg-ok svg{width:42px;height:42px;fill:none;stroke:var(--success);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.fg-stage.done .fg-ok{opacity:1;transform:none}
+.fg-count{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:120px;line-height:1;font-weight:600;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.35);font-variant-numeric:tabular-nums;pointer-events:none}
+.fg-count.tick{animation:fgTick .4s var(--ease-rise)}
+@keyframes fgTick{from{transform:translateY(-50%) scale(.8);opacity:.3}to{transform:translateY(-50%);opacity:1}}
+.fg-rec{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 11px;border-radius:999px;background:var(--bg-surface);border:1px solid var(--border-default);font-size:12px;line-height:16px;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.fg-rec i{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:fgBlink 1.6s ease-in-out infinite}
+@keyframes fgBlink{50%{opacity:.35}}
+/* 지시 문구: 제목 두 줄 자리를 잡아 두어 칩·버튼이 흔들리지 않게 */
+.fg-text{margin-top:26px;width:760px;min-height:122px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.fg-t{margin:0;font-size:34px;line-height:44px;font-weight:400;letter-spacing:-.85px;word-break:keep-all}
+.fg-s{margin:10px 0 0;font-size:16px;line-height:24px;letter-spacing:-.16px;color:var(--text-secondary);word-break:keep-all}
+.fg-text.swap .fg-t,.fg-text.swap .fg-s{animation:fgIn .45s var(--ease-out)}
+@keyframes fgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fg-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+.fg-chips li{display:flex;align-items:center;gap:7px;height:32px;padding:0 13px 0 12px;border-radius:999px;border:1px solid var(--border-default);background:var(--bg-surface);font-size:13px;line-height:18px;font-weight:500;color:var(--text-tertiary);transition:background .3s,border-color .3s,color .3s}
+.fg-chips li::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--border-strong);transition:background .3s}
+.fg-chips li.cur{border-color:var(--accent-border);background:var(--accent-subtle);color:var(--text-primary);font-weight:600}
+.fg-chips li.cur::before{background:var(--accent)}
+.fg-chips li.done{color:var(--text-primary)}
+.fg-chips li.done::before{background:var(--success)}
+.fg-chips li.warn{border-color:#F4CBA9;background:var(--warning-subtle);color:var(--text-primary);font-weight:600}
+.fg-chips li.warn::before{background:var(--warning)}
+.fg-act{margin-top:22px;min-height:44px;display:flex;gap:12px;align-items:center}
+.fg-act .btn.link img{width:14px;height:14px}
+.fg-tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:22px;color:var(--text-secondary);text-align:left}
+.fg-tips li{display:flex;gap:10px;align-items:center}
+.fg-tips .n{width:20px;height:20px;flex:none;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-default);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text-secondary)}
 
-/* 카드형 (fa0 · fa3r) */
-.fa-card{width:1126px;margin:54px auto 0;display:flex;gap:48px;align-items:flex-start;padding:40px 56px 40px 40px}
-.fa-prev{position:relative;width:560px;height:536px;flex:none;border-radius:20px;overflow:hidden;background:var(--bg-surface)}
-.fa-prev.off{background:var(--bg-media)}
-.fa-prev .bgph{position:absolute;left:-9px;top:-9px;width:578px;height:554px;object-fit:cover;transform:scaleX(-1);filter:blur(6px)}
-.fa-prev .shade{position:absolute;inset:0;background:rgba(0,0,0,.2)}
-.fa-circ{position:absolute;left:117px;top:20px;width:326px;height:326px;border-radius:50%;overflow:hidden}
-.fa-circ .ph{position:absolute;left:-126px;top:-30px;width:578px;height:554px;max-width:none;object-fit:cover;transform:scaleX(-1)}
-.fa-circ .v{position:absolute;transform:scaleX(-1)}
-.fa-circ .v img{position:absolute;max-width:none}
-.fa-prev .ring{position:absolute;left:117px;top:20px;width:326px;height:326px}
-.fa-prev .ring .pg{stroke-width:4}
-.fa-prev .ear{position:absolute;left:314.25px;top:175.69px;width:71.67px;height:92.31px}
-.fa-prev .tag{position:absolute;left:318px;top:276px;padding:4px 10px;border-radius:999px;background:var(--bg-surface);font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}
-.fa-prev .cam0{position:absolute;left:117px;top:21px;width:326px;height:326px}
-.fa-pill{position:absolute;left:50%;top:472px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 16px 10px 14px;border-radius:999px;background:var(--bg-surface);font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.14px;white-space:nowrap}
-.fa-pill img{width:18px;height:18px}
-.fa-side{width:420px;flex:none;display:flex;flex-direction:column;gap:22px;align-items:flex-start}
-.fa-eyebrow{display:flex;gap:8px;align-items:center;font-size:14px;line-height:20px;font-weight:700;letter-spacing:-.14px;color:var(--accent)}
-.fa-eyebrow i{width:20px;height:20px;border-radius:10px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;line-height:14px;font-weight:600;display:grid;place-items:center}
-.fa-title{margin:0;font-size:36px;line-height:45px;font-weight:500;letter-spacing:-.9px}
-.fa-lead{margin:0;word-break:keep-all;font-size:15px;line-height:24px;letter-spacing:-.15px;color:var(--text-secondary)}
-.fa-list{width:100%;margin:0;padding:0;list-style:none;border:1px solid var(--border-default);border-radius:16px;overflow:hidden}
-.fa-list li{display:flex;align-items:center;gap:10px;padding:12px 16px;font-size:15px;line-height:22px;font-weight:500;letter-spacing:-.15px}
-.fa-list li+li{border-top:1px solid var(--border-default)}
-.fa-list li img{width:18px;height:18px;flex:none}
-.fa-list .n{width:20px;height:20px;flex:none;border-radius:10px;background:var(--bg-subtle);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text-secondary)}
-.fa-act{display:flex;gap:12px;padding-top:8px}
-
-/* 카드형 공용 추가 (fa1 · fa2 · fa3 · fa4) */
-.fa-prev .bgc{position:absolute;inset:0;width:100%;height:100%}
-.fa-circ .full{position:absolute;inset:0;width:100%;height:100%}
-.fa-prev .cross{position:absolute;left:158px;top:61px;width:244px;height:244px}
-.fa-prev .ear-l{position:absolute;left:172px;top:176px;width:72px;height:93px}
-.fa-prev .tag-l{position:absolute;left:180px;top:276px;padding:4px 10px;border-radius:999px;background:var(--bg-surface);font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}
-.fa-circ .dim{position:absolute;inset:0;background:rgba(15,16,19,.35);opacity:0;transition:opacity .45s var(--ease-out)}
-.screen.on .fa-circ .dim{opacity:1}
-.fa-prev .ok-badge{position:absolute;left:242px;top:145px;width:76px;height:76px;border-radius:50%;background:var(--bg-surface);display:grid;place-items:center}
-.fa-prev .ok-badge img{width:40px;height:40px}
-.screen.on .fa-prev .ok-badge{animation:faPop .6s var(--ease-rise) .25s both}
-@keyframes faPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-.fa-prev .wait{position:absolute;left:117px;top:20px;width:326px;height:326px;display:grid;place-items:center;text-align:center;color:#fff;font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.2px}
-.fa-prev .wait .ring{left:0;top:0}
-.fa-prev .wait .ring .tr{stroke:rgba(255,255,255,.18)}
-.fa-act .btn.link img{width:14px;height:14px}
+/* 얼굴 · 카메라 */
+.fa1-wait{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#4A4F63 0%,#24262F 55%,#16171B 100%)}
+.fa0-off{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg-media)}
+.fa0-off svg{width:56px;height:56px;fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>/* 07-glasses-wrist.html */
 
@@ -834,6 +842,18 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 .p7-state .row b{font-size:14px;font-weight:600}
 .p7-state .row span{font-size:13px;color:#0064E0}
 .p7-state small{font-size:12px;color:var(--text-tertiary)}
+</style>
+<style>/* 07-glasses-wrist.html */
+
+.p6-box{position:absolute;left:50%;top:40%;width:300px;height:128px;transform:translate(-50%,-50%);border:2.5px dashed rgba(255,255,255,.92);border-radius:20px;transition:border-color .3s,box-shadow .3s}
+.p6-box.snap{border-style:solid;border-color:var(--success);box-shadow:0 0 0 4px rgba(23,138,76,.25)}
+.p7-dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2.5px dashed #fff;background:rgba(255,255,255,.12);display:grid;place-items:center;transition:background .3s,border-color .3s}
+.p7-dot svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.p7-dot.ok{border-style:solid;border-color:var(--success);background:var(--success)}
+.p7-dot.ok svg{opacity:1}
+.p7-dot.now{animation:p7pulse 1.2s ease-in-out infinite}
+@keyframes p7pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+.p7-lab{position:absolute;transform:translate(-50%,24px);padding:4px 10px;border-radius:999px;background:rgba(22,23,27,.72);color:#fff;font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}
 </style>
 <style>/* 08-phone.html */
 
@@ -1050,6 +1070,25 @@ body:has(#p1a.on) main{z-index:4} /* 딤이 상단 바까지 덮도록 */
 .p10-status.ok{background:var(--success)}
 .p10-status .ic{width:16px;height:16px;stroke-width:2.2}
 </style>
+<style>/* 09-space.html */
+
+.p9-deg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font-size:72px;line-height:1;font-weight:600;text-shadow:0 4px 24px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
+.p9-deg small{display:block;margin-top:10px;font-size:16px;font-weight:600;letter-spacing:-.16px}
+.p9-qr{position:absolute;inset:0;display:grid;place-items:center;background:#fff;transition:opacity .45s var(--ease-out)}
+.p9-qr img{width:210px;height:210px}
+.p9-dir{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;opacity:0;transition:opacity .3s}
+.p9-dir.up{top:34px} .p9-dir.down{bottom:34px}
+.p9-dir.on{opacity:1;animation:p9bob 1.2s ease-in-out infinite}
+@keyframes p9bob{50%{transform:translate(-50%,-4px)}}
+.p9-dir.down.on{animation-name:p9bobd}
+@keyframes p9bobd{50%{transform:translate(-50%,4px)}}
+.p9-place{opacity:0}
+.p10-cut{position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(rgba(210,58,58,.32),rgba(210,58,58,.08));border-bottom:2px dashed #fff;opacity:0;transition:opacity .35s}
+.p10-cut span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:var(--danger);color:#fff;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap}
+.p10-cut.on{opacity:1}
+.p10-shift{transition:transform 1.2s var(--ease-out)}
+.p10-shift.back{transform:scale(1.18) translateY(7%)}
+</style>
 <style>/* 10-ready.html */
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300&display=swap&text=0123456789:');
@@ -1138,7 +1177,7 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 .ex-sb.sub:hover{background:#F7F8FA}
 
 /* 공지 · 감독관 안내 카드 */
-.ex-card{width:281px;display:flex;flex-direction:column;gap:12px;padding:16px 18px 16px 20px;border-radius:16px;background:#ffffff7a;border:1px solid #EDF1FD}
+.ex-card{width:281px;display:flex;flex-direction:column;gap:12px;padding:16px 18px 16px 20px;border-radius:16px;background:#ffffff7a;border:1px solid #EBF1FD}
 .ex-card .c{display:flex;flex-direction:column;gap:8px}
 .ex-head{display:flex;align-items:center;justify-content:space-between}
 .ex-head .l{display:flex;align-items:center;gap:6px;font-size:14px;line-height:1.5;font-weight:600;color:var(--text-primary)}
@@ -1153,14 +1192,14 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 @keyframes exCard{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* 공지 · 채팅 창 */
-.ex-panel{position:absolute;right:24px;bottom:80px;width:380px;height:560px;display:flex;flex-direction:column;background:#fff;border:1px solid #EDF1FD;border-radius:20px;box-shadow:0 8px 28px #171a2112;overflow:hidden;animation:exCard .4s var(--ease-rise) both}
+.ex-panel{position:absolute;right:24px;bottom:80px;width:380px;height:560px;display:flex;flex-direction:column;background:#fff;border:1px solid #EBF1FD;border-radius:20px;box-shadow:0 8px 28px #171a2112;overflow:hidden;animation:exCard .4s var(--ease-rise) both}
 .ex-panel[hidden]{display:none}
 .ex-ph{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px 20px}
 .ex-ph h2{margin:0;font-size:16px;line-height:1.5;font-weight:600}
 .ex-ph button img{width:18px;height:18px;display:block}
 .ex-tabs{display:flex;gap:20px;padding:0 20px;border-bottom:1px solid #E3E5E9}
 .ex-tabs button{display:flex;align-items:center;gap:6px;padding:10px 0;margin-bottom:-1px;font-size:14px;line-height:1.5;font-weight:500;color:var(--text-tertiary);border-bottom:2px solid transparent}
-.ex-tabs button[aria-selected="true"]{font-weight:600;color:var(--text-primary);border-bottom-color:#3B5BDB}
+.ex-tabs button[aria-selected="true"]{font-weight:600;color:var(--text-primary);border-bottom-color:#145FE4}
 .ex-tabs .n{min-width:18px;padding:1px 6px;border-radius:999px;background:#D23A3A;color:#fff;font-size:11px;line-height:1.5;font-weight:700;text-align:center}
 .ex-pb{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 20px}
 .ex-notice{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;background:#F7F8FA}
@@ -1506,7 +1545,7 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
           <ol>
             <li>스피커 소리를 켜 두세요. 다음 단계부터 사진이 찍히면 소리로 알려 드려요.</li>
             <li>이어폰과 헤드셋은 빼고 스피커로 들어 주세요.</li>
-            <li>응시가 끝날 때까지 소리와 마이크를 그대로 둬요.</li>
+            <li>응시가 끝날 때까지 소리를 끄거나 마이크를 빼지 마세요.</li>
           </ol>
         </div>
       </div>
@@ -1850,165 +1889,116 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 </section>
 
 <!-- ===== 05-face.html ===== -->
-<!-- R3-A 0 카메라 꺼짐 (예외 · 90:35415) -->
+<!-- R3-A 0 카메라 꺼짐 (예외) -->
 <section class="screen" id="fa0" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 0 카메라 꺼짐" aria-labelledby="fa0t">
-  <div class="card fa-card">
-    <div class="fa-prev off">
-      <img class="cam0" src="assets/fa0-camera.svg" alt="" />
-      <img class="cam0" src="assets/fa0-ring.svg" alt="" />
-      <span class="fa-pill">카메라를 켜면 바로 이어서 할 수 있어요</span>
+  <div class="fg-wrap">
+    <div class="fg-stage round sm" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 300 300" aria-hidden="true"><circle class="tr" cx="150" cy="150" r="147" /></svg>
+      <div class="fg-cam"><div class="fa0-off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.5 6H14l1.5 2H19a2 2 0 012 2v7.5M17 19H5a2 2 0 01-2-2v-7a2 2 0 012-2h2"/><path d="M9.5 10.6A3 3 0 0013.4 14.5"/></svg></div></div>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
-      <h1 class="fa-title" id="fa0t" data-rise="1">카메라가<br />꺼져 있어요</h1>
-      <p class="fa-lead" data-rise="2">아래 순서대로 확인한 뒤 다시 켜 주세요.</p>
-      <ol class="fa-list" data-rise="2">
-        <li><span class="n">1</span>브라우저 주소창 왼쪽에서 카메라를 허용해 주세요</li>
-        <li><span class="n">2</span>화상회의처럼 카메라를 쓰는 프로그램을 꺼 주세요</li>
-        <li><span class="n">3</span>노트북 카메라 가림막이 있다면 열어 주세요</li>
-        <li><span class="n">4</span>외장 카메라는 연결선이 꽂혀 있는지 봐 주세요</li>
-      </ol>
-      <div class="fa-act" data-rise="3">
-        <button class="btn primary" type="button" data-go="fa1">카메라 다시 켜기</button>
-        <button class="btn secondary" type="button" data-toast="감독관 문의 창이 열려요(데모)">감독관에게 문의하기</button>
-      </div>
+    <div class="fg-text" data-rise="2" style="min-height:0">
+      <h1 class="fg-t" id="fa0t">카메라가 꺼져 있어요</h1>
+      <p class="fg-s">아래 순서대로 확인한 뒤 다시 켜 주세요.</p>
+    </div>
+    <ol class="fg-tips" data-rise="2" style="margin-top:20px">
+      <li><span class="n">1</span>브라우저 주소창 왼쪽에서 카메라를 허용해 주세요</li>
+      <li><span class="n">2</span>화상회의처럼 카메라를 쓰는 프로그램을 꺼 주세요</li>
+      <li><span class="n">3</span>노트북 카메라 가림막이 있다면 열어 주세요</li>
+      <li><span class="n">4</span>외장 카메라는 연결선이 꽂혀 있는지 봐 주세요</li>
+    </ol>
+    <div class="fg-act" data-rise="3">
+      <button class="btn primary" type="button" data-go="fa1">카메라 다시 켜기</button>
+      <button class="btn secondary" type="button" data-toast="감독관 문의 창이 열려요(데모)">감독관에게 문의하기</button>
     </div>
   </div>
 </section>
 
-<!-- R3-A 1 카메라 켜는 중 (40:5350 문구 · 카드형으로 옮김) -->
+<!-- R3-A 1 카메라 켜는 중 (415:66416) -->
 <section class="screen" id="fa1" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 1 카메라 켜는 중" aria-labelledby="fa1t">
-  <div class="card fa-card">
-    <div class="fa-prev off">
-      <div class="wait"><svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="32" data-dur="1400"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg><span>카메라가<br />곧 켜져요</span></div>
+  <div class="fg-wrap">
+    <div class="fg-stage round" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><div class="fa1-wait"></div></div>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
-      <h1 class="fa-title" id="fa1t" data-rise="1">카메라를<br />켜고 있어요</h1>
-      <p class="fa-lead" data-rise="2">브라우저가 카메라 권한을 물으면 허용해요.</p>
-      <div class="fa-act" data-rise="3">
-        <button class="btn link" type="button" data-go="fa0">카메라가 켜지지 않아요<img src="assets/id3-chevron.svg" alt="" /></button>
-      </div>
+    <div class="fg-text" data-rise="2">
+      <h1 class="fg-t" id="fa1t">카메라를 켜고 있어요</h1>
+      <p class="fg-s">브라우저가 카메라 권한을 물으면 허용해요.</p>
+    </div>
+    <div class="fg-act" data-rise="3">
+      <button class="btn link" type="button" data-go="fa0">카메라가 켜지지 않아요<img src="assets/id3-chevron.svg" alt="" /></button>
     </div>
   </div>
 </section>
 
-<!-- R3-A 2 정면 맞추기 (카드형 87:40481 · 82:38465) -->
+<!-- R3-A 2 정면 (415:66428) -->
 <section class="screen" id="fa2" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 2 정면 맞추기" aria-labelledby="fa2t">
-  <div class="card fa-card">
-    <div class="fa-prev">
-      <img class="bgc" src="assets/fa2c-bg.png" alt="" />
-      <div class="fa-circ"><img class="full" src="assets/fa2c-circle.png" alt="카메라에 비친 응시자 정면" /></div>
-      <img class="cross" src="assets/fa2c-cross.png" alt="" />
-      <svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-shot="62" data-dur="3000"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
-      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />좋아요, 그대로 있어 주세요</span>
+  <div class="fg-wrap">
+    <div class="fg-stage round" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/fg-face-front.png" alt="카메라에 비친 응시자 정면" /></div>
+      <span class="fg-flash"></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
-      <h1 class="fa-title" id="fa2t" data-rise="1">얼굴을 원 안에<br />맞춰 주세요</h1>
-      <p class="fa-lead" data-rise="2">응시 중에도 같은 사람인지 확인해요.</p>
-      <ul class="fa-list" data-rise="2">
-        <li><img src="assets/fa-check.svg" alt="" />얼굴이 한 명만 보여요</li>
-        <li><img src="assets/fa-check.svg" alt="" />밝기가 충분해요</li>
-        <li><img src="assets/fa-check.svg" alt="" />원 안에 얼굴이 있어요</li>
-        <li><img src="assets/fa-check.svg" alt="" />정면을 보고 있어요</li>
-      </ul>
-      <div class="fa-act" data-rise="3">
-        <button class="btn primary" type="button" data-go="fa3">등록하고 계속</button>
-        <button class="btn secondary" type="button" data-go="fa2">다시 찍기</button>
-      </div>
+    <div class="fg-text" aria-live="polite">
+      <h1 class="fg-t" id="fa2t">정면을 봐 주세요</h1>
+      <p class="fg-s">얼굴을 원 안에 두면 자동으로 찍어요.</p>
     </div>
+    <ol class="fg-chips"><li class="cur">정면</li><li>왼쪽 귀</li><li>오른쪽 귀</li></ol>
   </div>
 </section>
 
-<!-- R3-A 2 정면 맞추기 · 왼쪽 귀 (카드형 87:39667) -->
+<!-- R3-A 3 고개 돌려 왼쪽 귀 (415:66454) -->
 <section class="screen" id="fa3" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 3 왼쪽 귀" aria-labelledby="fa3t">
-  <div class="card fa-card">
-    <div class="fa-prev">
-      <img class="bgc" src="assets/fa3c-bg.png" alt="" />
-      <div class="fa-circ"><img class="full" src="assets/fa3c-circle.png" alt="오른쪽으로 고개를 돌린 응시자" /></div>
-      <svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-shot="66" data-dur="3000"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
-      <img class="ear-l" src="assets/fa3c-ear.png" alt="" />
-      <span class="tag-l">왼쪽 귀</span>
-      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />좋아요, 그대로 있어 주세요</span>
+  <div class="fg-wrap">
+    <div class="fg-stage round">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/fg-face-turn.png" alt="오른쪽으로 고개를 돌린 응시자, 왼쪽 귀가 보임" /></div>
+      <span class="fg-flash"></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 귀 확인</span>
-      <h1 class="fa-title" id="fa3t" data-rise="1">얼굴을 원 안에<br />맞춰 주세요</h1>
-      <p class="fa-lead" data-rise="2">응시 중에도 같은 사람인지 확인해요.</p>
-      <ul class="fa-list" data-rise="2">
-        <li><img src="assets/fa-check.svg" alt="" />얼굴이 한 명만 보여요</li>
-        <li><img src="assets/fa-check.svg" alt="" />밝기가 충분해요</li>
-        <li><img src="assets/fa-check.svg" alt="" />원 안에 얼굴이 있어요</li>
-        <li><img src="assets/fa-check.svg" alt="" />정면을 보고 있어요</li>
-      </ul>
-      <div class="fa-act" data-rise="3">
-        <button class="btn primary" type="button" data-go="fa3r">등록하고 계속</button>
-        <button class="btn secondary" type="button" data-go="fa3">다시 찍기</button>
-      </div>
+    <div class="fg-text" aria-live="polite">
+      <h1 class="fg-t" id="fa3t">오른쪽으로 천천히<br />고개를 돌려 주세요</h1>
+      <p class="fg-s">왼쪽 귀가 보이면 자동으로 찍어요.</p>
     </div>
+    <ol class="fg-chips"><li class="done">정면</li><li class="cur">왼쪽 귀</li><li>오른쪽 귀</li></ol>
   </div>
 </section>
 
-<!-- R3-A 2 정면 맞추기 · 오른쪽 귀 (108:39208, 카드형) -->
-<section class="screen" id="fa3r" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 2 정면 맞추기 오른쪽 귀" aria-labelledby="fa3rt">
-  <div class="card fa-card">
-    <div class="fa-prev">
-      <img class="bgph" src="assets/fa3r-photo.jpg" alt="" />
-      <span class="shade"></span>
-      <div class="fa-circ">
-        <img class="ph" src="assets/fa3r-photo.jpg" alt="왼쪽으로 고개를 돌린 응시자" />
-        <span class="v" style="left:165px;top:44px;width:7px;height:238px"><img src="assets/fa3r-v1.svg" alt="" style="left:-0.75px;top:0;width:8.49px;height:238px" /></span>
-        <span class="v" style="left:102px;top:57px;width:18px;height:220px"><img src="assets/fa3r-v2.svg" alt="" style="left:-2px;top:-2px;width:22px;height:224px" /></span>
-        <span class="v" style="left:44px;top:180px;width:238px;height:12px"><img src="assets/fa3r-v3.svg" alt="" style="left:-2.5px;top:-2.5px;width:243px;height:17px" /></span>
-        <span class="v" style="left:108px;top:173px;width:22px;height:35px"><img src="assets/fa3r-v4.svg" alt="" style="left:-3.5px;top:-3.5px;width:29px;height:42px" /></span>
-      </div>
-      <svg class="fa-ring ring" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-shot="66" data-dur="3000"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
-      <img class="ear" src="assets/fa3r-ear.svg" alt="" />
-      <span class="tag">오른쪽 귀</span>
-      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />좋아요, 그대로 있어 주세요</span>
+<!-- R3-A 3 고개 돌려 오른쪽 귀 (원형 시안에 없음 — 왼쪽 귀 화면을 좌우로 뒤집어 씀) -->
+<section class="screen" id="fa3r" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 3 오른쪽 귀" aria-labelledby="fa3rt">
+  <div class="fg-wrap">
+    <div class="fg-stage round">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph flip" src="assets/fg-face-turn.png" alt="왼쪽으로 고개를 돌린 응시자, 오른쪽 귀가 보임" /></div>
+      <span class="fg-flash"></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 귀 확인</span>
-      <h1 class="fa-title" id="fa3rt" data-rise="1">얼굴을 원 안에<br />맞춰 주세요</h1>
-      <p class="fa-lead" data-rise="2">응시 중에도 같은 사람인지 확인해요.</p>
-      <ul class="fa-list" data-rise="2">
-        <li><img src="assets/fa-check.svg" alt="" />얼굴이 한 명만 보여요</li>
-        <li><img src="assets/fa-check.svg" alt="" />밝기가 충분해요</li>
-        <li><img src="assets/fa-check.svg" alt="" />원 안에 얼굴이 있어요</li>
-        <li><img src="assets/fa-check.svg" alt="" />정면을 보고 있어요</li>
-      </ul>
-      <div class="fa-act" data-rise="3">
-        <button class="btn primary" type="button" data-go="fa4">등록하고 계속</button>
-        <button class="btn secondary" type="button" data-go="fa2">다시 찍기</button>
-      </div>
+    <div class="fg-text" aria-live="polite">
+      <h1 class="fg-t" id="fa3rt">왼쪽으로 천천히<br />고개를 돌려 주세요</h1>
+      <p class="fg-s">오른쪽 귀가 보이면 자동으로 찍어요.</p>
     </div>
+    <ol class="fg-chips"><li class="done">정면</li><li class="done">왼쪽 귀</li><li class="cur">오른쪽 귀</li></ol>
   </div>
 </section>
 
-<!-- R3-A 4 확인 완료 (40:7747 문구 · 카드형으로 옮김) -->
+<!-- R3-A 4 확인 완료 (415:66482) -->
 <section class="screen" id="fa4" data-phase="3" data-group="05 얼굴·귀 확인" data-name="R3-A 4 확인 완료" aria-labelledby="fa4t">
-  <div class="card fa-card">
-    <div class="fa-prev">
-      <img class="bgc" src="assets/fa2c-bg.png" alt="" />
-      <div class="fa-circ"><img class="full" src="assets/fa2c-circle.png" alt="" /><span class="dim"></span></div>
-      <svg class="fa-ring ring done" viewBox="0 0 326 326" aria-hidden="true" data-to="100" data-dur="1"><circle class="tr" cx="163" cy="163" r="161" stroke-width="4" /><circle class="pg" cx="163" cy="163" r="161" stroke-width="4" pathLength="100" /></svg>
-      <span class="ok-badge"><img src="assets/fa4-check.svg" alt="확인 완료" /></span>
-      <span class="fa-pill"><img src="assets/fa-check-circle.svg" alt="" />확인을 마쳤어요</span>
+  <div class="fg-wrap">
+    <div class="fg-stage round done">
+      <svg class="fg-ring ok" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" style="stroke-dashoffset:0" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/fg-face-front.png" alt="" /></div>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="fa-side">
-      <span class="fa-eyebrow" data-rise="1"><i>3</i>본인 확인 - 얼굴 확인</span>
-      <h1 class="fa-title" id="fa4t" data-rise="1">얼굴과 귀를<br />모두 확인했어요</h1>
-      <p class="fa-lead" data-rise="2">다음은 안경과 손목을 확인해요.</p>
-      <ul class="fa-list" data-rise="2">
-        <li><img src="assets/fa-check.svg" alt="" />정면</li>
-        <li><img src="assets/fa-check.svg" alt="" />왼쪽 귀</li>
-        <li><img src="assets/fa-check.svg" alt="" />오른쪽 귀</li>
-      </ul>
-      <div class="fa-act" data-rise="3">
-        <button class="btn primary" type="button" data-go="p5">다음</button>
-      </div>
+    <div class="fg-text" data-rise="1">
+      <h1 class="fg-t" id="fa4t">얼굴과 귀를 모두 확인했어요</h1>
+      <p class="fg-s">다음은 안경과 손목을 확인해요.</p>
     </div>
+    <ol class="fg-chips" data-rise="2"><li class="done">정면</li><li class="done">왼쪽 귀</li><li class="done">오른쪽 귀</li></ol>
+    <div class="fg-act" data-rise="3"><button class="btn primary" type="button" data-go="p5">다음</button></div>
   </div>
 </section>
 
@@ -2040,63 +2030,52 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
   </div>
 </section>
 
-<!-- ===== P6 안경 촬영 — 139:46617 ===== -->
+<!-- ===== P6 안경 촬영 — 전체 화면 가이드(한 방향씩) · 피그마 139:46617 문구 기준 ===== -->
+
 <section class="screen" id="p6" data-phase="3" data-group="07 안경·손목 확인" data-name="P6 안경 촬영" aria-labelledby="p6t">
-  <div class="gw-card">
-    <div class="gw-left">
-      <div class="gw-eyebrow" data-rise="1"><i>3</i>본인 확인 - 안경 확인</div>
-      <h1 class="gw-title" id="p6t" data-rise="1">안경을 찍어 주세요</h1>
-      <p class="gw-desc" data-rise="2">안경을 벗어 손에 들고 점선 상자에 맞춰 찍어요.</p>
-      <ol class="gw-steps" id="p6Steps" style="list-style:none;margin:0;padding:0" data-rise="3" aria-live="polite"></ol>
-      <div class="gw-btns" id="p6Btns" hidden><button class="btn primary" type="button" data-go="p7">다음</button></div>
+  <div class="fg-wrap">
+    <div class="fg-stage round" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/p6-glasses.jpg" alt="카메라 화면: 안경을 손에 들고 있는 모습" /><span class="p6-box" id="p6Box"></span></div>
+      <span class="fg-flash"></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="gw-panel" data-rise="3">
-      <div class="gw-cam">
-        <img class="feed" src="assets/p6-glasses.jpg" alt="카메라 화면: 안경을 손에 들고 있는 모습" />
-        <div class="p6-guide" id="p6Guide"></div>
-        <div class="p6-chip" id="p6Chip">렌즈 바깥쪽(앞)이 카메라를 보게</div>
-        <div class="gw-rec"><img src="assets/p6-livedot.svg" alt="" />녹화 중</div>
-        <div class="gw-flash" id="p6Flash"></div>
-      </div>
-      <div class="p6-tips">
-        <span class="bar"></span>
-        <div class="body">
-          <div class="hd"><img src="assets/p6-tip-check.svg" alt="" />이렇게 해 주세요</div>
-          <ol><li>렌즈 테두리, 코받침, 경첩을 가리지 않게 다리 끝을 잡아 주세요.</li><li>밝은 곳에서 1초쯤 멈춘 채로 찍어 주세요.</li></ol>
-        </div>
-      </div>
-      <div class="gw-pstat"><img src="assets/p6-clock.svg" alt="" />흔들리거나 빛이 반사돼 안 보이면 다시 찍어요</div>
+    <div class="fg-text" data-rise="2" aria-live="polite">
+      <h1 class="fg-t" id="p6t">안경을 벗어 손에 들어 주세요</h1>
+      <p class="fg-s">여섯 방향을 한 번씩 찍어요. 점선 안에 맞추면 자동으로 찍혀요.</p>
+    </div>
+    <ol class="fg-chips" data-rise="2"><li>앞</li><li>뒤</li><li>왼쪽 다리</li><li>오른쪽 다리</li><li>위</li><li>아래</li></ol>
+    <div class="fg-act" data-rise="3">
+      <button class="btn primary" type="button" id="p6Go">찍기 시작</button>
+      <button class="btn primary" type="button" id="p6Next" data-go="p7" hidden>다음</button>
     </div>
   </div>
 </section>
 
-<!-- ===== P7 손목 확인 — 139:47534 ===== -->
+<!-- ===== P7 손목 확인 — 전체 화면 가이드(왼쪽 → 오른쪽 → 촬영) · 피그마 139:47534 문구 기준 ===== -->
 <section class="screen" id="p7" data-phase="3" data-group="07 안경·손목 확인" data-name="P7 손목 확인" aria-labelledby="p7t">
-  <div class="gw-card">
-    <div class="gw-left">
-      <div class="gw-eyebrow" data-rise="1"><i>3</i>본인 확인 - 손목 확인</div>
-      <h1 class="gw-title" id="p7t" data-rise="1">두 손목을<br />보여 주세요</h1>
-      <p class="gw-desc" data-rise="2">소매를 걷고 들어 올리면 자동으로 찍어요.</p>
-      <ol class="gw-steps" id="p7Steps" style="list-style:none;margin:0;padding:0" data-rise="3" aria-live="polite"></ol>
-      <div class="gw-btns" id="p7Btns" hidden><button class="btn primary" type="button" id="p7Shot">사진 찍기</button></div>
+  <div class="fg-wrap">
+    <div class="fg-stage wide" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 720 405" aria-hidden="true"><rect class="tr" x="3" y="3" width="714" height="399" rx="27" /><rect class="pg" x="3" y="3" width="714" height="399" rx="27" pathLength="100" /></svg>
+      <div class="fg-cam">
+        <img class="ph" src="assets/p7-wrist.jpg" alt="카메라 화면: 두 손을 들고 있는 모습" />
+        <span class="p7-dot" id="p7DotL" style="left:206px;top:190px"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="p7-lab" style="left:206px;top:190px">왼쪽 손목</span>
+        <span class="p7-dot" id="p7DotR" style="left:503px;top:190px"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="p7-lab" style="left:503px;top:190px">오른쪽 손목</span>
+      </div>
+      <span class="fg-flash"></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="gw-panel" data-rise="3">
-      <div class="gw-cam">
-        <img class="feed" src="assets/p7-wrist.jpg" alt="카메라 화면: 두 손을 들고 있는 모습" />
-        <img class="p7-g gl" src="assets/p7-guide-l.svg" alt="" />
-        <img class="p7-g gr" src="assets/p7-guide-r.svg" alt="" />
-        <span class="p7-dot dl" id="p7DotL"><img class="off" src="assets/p7-dot-off.svg" alt="" /><img class="on" src="assets/p7-dot-on.svg" alt="" /></span>
-        <span class="p7-lab ll" id="p7LabL">왼쪽 손목</span>
-        <span class="p7-dot dr" id="p7DotR"><img class="off" src="assets/p7-dot-off.svg" alt="" /><img class="on" src="assets/p7-dot-on.svg" alt="" /></span>
-        <span class="p7-lab lr" id="p7LabR">오른쪽 손목</span>
-        <div class="gw-rec"><img src="assets/p6-livedot.svg" alt="" />녹화 중</div>
-        <div class="gw-flash" id="p7Flash"></div>
-      </div>
-      <div class="p7-state">
-        <div class="row"><b id="p7StT">두 손목을 화면의 점에 맞춰 주세요</b><span id="p7StM"></span></div>
-        <small>시계나 팔찌는 풀어 주세요</small>
-      </div>
-      <div class="gw-pstat"><img src="assets/p6-clock.svg" alt="" /><span id="p7PsT">30초가 지나면 직접 찍을 수 있어요</span><span class="dv" id="p7PsD"></span><span class="tm" id="p7PsM">0:30</span></div>
+    <div class="fg-text" data-rise="2" aria-live="polite">
+      <h1 class="fg-t" id="p7t">왼쪽 손목을<br />점에 맞춰 주세요</h1>
+      <p class="fg-s">소매를 걷고, 시계나 팔찌는 풀어 주세요.</p>
+    </div>
+    <ol class="fg-chips" data-rise="2"><li class="cur">왼쪽 손목</li><li>오른쪽 손목</li><li>촬영</li></ol>
+    <div class="fg-act" data-rise="3">
+      <button class="btn primary" type="button" id="p7Next" data-go="h1" hidden>다음</button>
     </div>
   </div>
 </section>
@@ -2280,144 +2259,92 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 </section>
 
 <!-- ===== 09-space.html ===== -->
+<!-- ===== 09 자기장·공간·거치 — 전체 화면 가이드(한 번에 하나) · 피그마 139:48445 · 139:49473 · 254:55879 · 139:50408 문구 기준 ===== -->
+
+
 <!-- P8 자기장 확인 -->
 <section class="screen" id="p8" data-phase="4" data-group="09 자기장·공간·거치" data-name="P8 자기장 확인" aria-labelledby="p8t">
-  <div class="sp-card">
-    <div class="sp-left">
-      <div class="sp-eyebrow" data-rise="1"><span class="n">4</span>휴대폰 연결 - 자기장 확인</div>
-      <h1 class="sp-title" id="p8t" data-rise="1">휴대폰으로 <br />귀 근처를 확인해 주세요</h1>
-      <p class="sp-desc" data-rise="2">휴대폰을 양쪽 귀에 대어 이어폰이 없는지 확인해요.</p>
-      <ol class="sp-steps" data-rise="3">
-        <li class="sp-step cur"><span class="dot"><span>1</span></span><span class="lb">휴대폰을 몸에서 멀리 3초 들기</span><span class="mt ref">기준값</span></li>
-        <li class="sp-step"><span class="dot"><span>2</span></span><span class="lb">휴대폰 윗부분을 왼쪽 귀에 3초</span></li>
-        <li class="sp-step"><span class="dot"><span>3</span></span><span class="lb">휴대폰 윗부분을 오른쪽 귀에 3초</span></li>
-      </ol>
-      <div class="sp-actions" data-rise="4"><button class="btn primary" type="button" data-go="p9">확인 시작</button></div>
+  <div class="fg-wrap">
+    <div class="fg-stage round" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/p8-camera.jpg" alt="정면 카메라: 휴대폰을 귀에 댄 응시자" /></div>
+      <span class="fg-count" hidden></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>녹화 중</span>
     </div>
-    <div class="sp-panel p8-panel" data-rise="3">
-      <div class="p8-cam">
-        <img class="ph" src="assets/p8-camera.jpg" alt="정면 카메라에 휴대폰을 귀에 댄 응시자" />
-        <span class="sp-rec"><img src="assets/p8-livedot.svg" alt="" />녹화 중</span>
-        <span class="p8-ear l">왼쪽 귀</span>
-        <span class="p8-ear r">오른쪽 귀</span>
-        <span class="p8-chip">휴대폰 윗부분을 귀에 차례로 3초씩</span>
-      </div>
-      <div class="sp-tips"><div class="bd">
-        <div class="hd"><img src="assets/p8-tip-check.svg" alt="" />이렇게 해 주세요</div>
-        <ol><li>얼굴이 화면 가운데에 오게 앉은 채로 해요.</li><li>30초 동안 휴대폰 응답이 없으면 다음 단계로 넘어가요.</li></ol>
-      </div></div>
-      <div class="sp-status"><img src="assets/p8-clock.svg" alt="" />[확인 시작]을 누르면 휴대폰 화면에 안내가 나와요</div>
+    <div class="fg-text" data-rise="2" aria-live="polite">
+      <h1 class="fg-t" id="p8t">휴대폰을 거치대에서<br />손에 들어 주세요</h1>
+      <p class="fg-s">휴대폰을 양쪽 귀에 대어 이어폰이 없는지 확인해요. 휴대폰 화면에도 같은 안내가 나와요.</p>
+    </div>
+    <ol class="fg-chips" data-rise="2"><li>멀리 들기</li><li>왼쪽 귀</li><li>오른쪽 귀</li></ol>
+    <div class="fg-act" data-rise="3">
+      <button class="btn primary" type="button" id="p8Go">확인 시작</button>
+      <button class="btn primary" type="button" id="p8Next" data-go="p9" hidden>다음</button>
     </div>
   </div>
 </section>
 
 <!-- P9 공간 촬영 · 1부 한 바퀴 -->
 <section class="screen" id="p9" data-phase="4" data-group="09 자기장·공간·거치" data-name="P9 공간 촬영 1부 한 바퀴" aria-labelledby="p9t">
-  <div class="sp-card p9c">
-    <div class="sp-left">
-      <div class="sp-eyebrow" data-rise="1"><span class="n">4</span>휴대폰 연결 - 공간 촬영</div>
-      <h1 class="sp-title" id="p9t" data-rise="1">휴대폰으로<br />방을 찍어 주세요</h1>
-      <p class="sp-desc" data-rise="2">방을 한 바퀴 찍고, 천장과 바닥도 찍어요.</p>
-      <ol class="sp-steps" data-rise="3">
-        <li class="sp-step cur"><span class="dot"><span>1</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">[촬영 시작]을 누르고 휴대폰 들기</span></li>
-        <li class="sp-step"><span class="dot"><span>2</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">세로로 들고 제자리에서 한 바퀴</span></li>
-        <li class="sp-step"><span class="dot"><span>3</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">화면의 QR을 비추고 천장과 바닥 찍기</span></li>
-        <li class="sp-step"><span class="dot"><span>4</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">휴대폰을 다시 거치대에 세우기</span></li>
-      </ol>
-      <div class="sp-actions" data-rise="4"><button class="btn primary" type="button" id="p9go">촬영 시작</button></div>
+  <div class="fg-wrap">
+    <div class="fg-stage round" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam"><img class="ph" src="assets/p9-screen.jpg" alt="휴대폰 뒤 카메라에 비친 방" /><div class="p9-deg" id="p9deg" hidden>0°<small>돌았어요</small></div></div>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>휴대폰 화면</span>
     </div>
-    <div class="sp-panel" data-rise="3">
-      <div class="p9-seg">
-        <div class="now on" id="p9s1"><span class="bar"><i></i></span><span class="tx"><b>360도 촬영</b></span></div>
-        <div><span class="bar"><i></i></span><span class="tx"><b>위아래 촬영</b></span></div>
-      </div>
-      <div class="p9-phonebox">
-        <div class="p9-phone">
-          <div class="p9-screen">
-            <img class="ph" src="assets/p9-screen.jpg" alt="휴대폰 뒤 카메라에 비친 방" />
-            <div class="p9-guide g1"><span class="p9-orbit"><img src="assets/p9-orbit.svg" alt="" /><b id="p9deg">360°</b></span><span>제자리에서 천천히<br />한 바퀴 돌아 주세요</span></div>
-          </div>
-          <span class="di"></span><span class="hw" style="top:52px;height:12px"></span><span class="hw" style="top:74px;height:22px"></span><span class="hw" style="top:102px;height:22px"></span><span class="hw" style="left:143.5px;top:84px;height:34px"></span><span class="hi"></span>
-        </div>
-        <span class="badge info">연결됨</span>
-      </div>
-      <div class="sp-tips"><div class="bd">
-        <div class="hd"><img src="assets/p8-tip-check.svg" alt="" />이렇게 해 주세요</div>
-        <ol><li>렌즈 테두리, 코받침, 경첩을 가리지 않게 다리 끝을 잡아 주세요.</li><li>밝은 곳에서 1초쯤 멈춘 채로 찍어 주세요.</li></ol>
-      </div></div>
-      <div class="sp-status"><img src="assets/p8-clock.svg" alt="" />너무 빠르거나 높이가 바뀌면 휴대폰이 알려 줘요</div>
+    <div class="fg-text" data-rise="2" aria-live="polite">
+      <h1 class="fg-t" id="p9t">휴대폰을 들고<br />자리에서 일어나 주세요</h1>
+      <p class="fg-s">방을 한 바퀴 찍고, 천장과 바닥도 찍어요.</p>
     </div>
+    <ol class="fg-chips" data-rise="2"><li>한 바퀴</li><li>천장</li><li>바닥</li><li>다시 세우기</li></ol>
+    <div class="fg-act" data-rise="3"><button class="btn primary" type="button" id="p9go">촬영 시작</button></div>
   </div>
 </section>
 
-<!-- P9 공간 촬영 · 2부 천장 바닥 -->
+<!-- P9 공간 촬영 · 2부 천장 바닥 (PC 화면의 큰 QR을 비추며 찍음) -->
 <section class="screen" id="p9b" data-phase="4" data-group="09 자기장·공간·거치" data-name="P9 공간 촬영 2부 천장 바닥" aria-labelledby="p9bt">
-  <div class="sp-card p9c">
-    <div class="sp-left">
-      <div class="sp-eyebrow" data-rise="1"><span class="n">4</span>휴대폰 연결 - 공간 촬영</div>
-      <h1 class="sp-title" id="p9bt" data-rise="1">휴대폰으로<br />방을 찍어 주세요</h1>
-      <p class="sp-desc" data-rise="2">방을 한 바퀴 찍고, 천장과 바닥도 찍어요.</p>
-      <ol class="sp-steps" data-rise="3">
-        <li class="sp-step done"><span class="dot"><span>1</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">[촬영 시작]을 누르고 휴대폰 들기</span></li>
-        <li class="sp-step done"><span class="dot"><span>2</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">세로로 들고 제자리에서 한 바퀴</span></li>
-        <li class="sp-step cur"><span class="dot"><span>3</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">화면의 QR을 비추고 천장과 바닥 찍기</span></li>
-        <li class="sp-step"><span class="dot"><span>4</span><img class="ok" src="assets/p9-step-done.svg" alt="" /></span><span class="lb">휴대폰을 다시 거치대에 세우기</span></li>
-      </ol>
-      <div class="sp-actions" data-rise="4"><button class="btn primary" type="button" id="p9bgo">촬영 시작</button></div>
-    </div>
-    <div class="sp-panel" data-rise="3">
-      <div class="p9-seg">
-        <div class="past on"><span class="bar"><i></i></span><span class="tx"><b>360도 촬영</b></span></div>
-        <div class="now on"><span class="bar"><i></i></span><span class="tx"><b>위아래 촬영</b></span></div>
+  <div class="fg-wrap">
+    <div class="fg-stage round">
+      <svg class="fg-ring" viewBox="0 0 440 440" aria-hidden="true"><circle class="tr" cx="220" cy="220" r="217" /><circle class="pg" cx="220" cy="220" r="217" pathLength="100" transform="rotate(-90 220 220)" /></svg>
+      <div class="fg-cam">
+        <div class="p9-qr" id="p9bQr"><img src="assets/h1-qr.svg" alt="휴대폰으로 비출 QR" /></div>
+        <img class="ph p9-place" id="p9bPlace" src="assets/h1-placement.jpg" alt="모니터 옆쪽 뒤에 휴대폰을 세워 둔 예시" />
+        <span class="p9-dir up" id="p9bUp">↑ 휴대폰을 위로</span>
+        <span class="p9-dir down" id="p9bDown">↓ 휴대폰을 아래로</span>
       </div>
-      <div class="p9-phonebox">
-        <div class="p9-phone">
-          <div class="p9-screen">
-            <img class="ph" src="assets/p9b-screen.jpg" alt="휴대폰 뒤 카메라에 비친 천장" />
-            <div class="p9-guide g2"><img class="p9-updown" src="assets/p9b-updown-qr.svg" alt="" /><span>QR을 비춘 채로<br />천장과 바닥을<br />찍어 주세요</span></div>
-          </div>
-          <span class="di"></span><span class="hw" style="top:52px;height:12px"></span><span class="hw" style="top:74px;height:22px"></span><span class="hw" style="top:102px;height:22px"></span><span class="hw" style="left:143.5px;top:84px;height:34px"></span><span class="hi"></span>
-        </div>
-        <span class="badge info">연결됨</span>
-      </div>
-      <div class="sp-tips"><div class="bd">
-        <div class="hd"><img src="assets/p8-tip-check.svg" alt="" />이렇게 해 주세요</div>
-        <ol><li>렌즈 테두리, 코받침, 경첩을 가리지 않게 다리 끝을 잡아 주세요.</li><li>밝은 곳에서 1초쯤 멈춘 채로 찍어 주세요.</li></ol>
-      </div></div>
-      <div class="sp-status"><img src="assets/p8-clock.svg" alt="" />너무 빠르거나 높이가 바뀌면 휴대폰이 알려 줘요</div>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </div>
+    <div class="fg-text" aria-live="polite">
+      <h1 class="fg-t" id="p9bt">이 QR을 비춘 채로<br />천장을 찍어 주세요</h1>
+      <p class="fg-s">휴대폰을 위로 천천히 기울여요.</p>
+    </div>
+    <ol class="fg-chips"><li class="done">한 바퀴</li><li class="cur">천장</li><li>바닥</li><li>다시 세우기</li></ol>
+    <div class="fg-act"></div>
   </div>
 </section>
 
 <!-- P10 거치 각도 확인 -->
 <section class="screen" id="p10" data-phase="4" data-group="09 자기장·공간·거치" data-name="P10 거치 각도 확인" aria-labelledby="p10t">
-  <div class="sp-card">
-    <div class="sp-left">
-      <div class="sp-eyebrow" data-rise="1"><span class="n">4</span>휴대폰 연결 - 거치 각도 확인</div>
-      <h1 class="sp-title" id="p10t" data-rise="1">휴대폰 각도를<br />맞춰 주세요</h1>
-      <p class="sp-desc" data-rise="2">두 손, 키보드와 마우스, 모니터가 한 화면에 보이게 세워요.</p>
-      <ol class="sp-steps" id="p10list" data-rise="3" aria-live="polite">
-        <li class="sp-step p10-step"><span class="dot"><span>1</span><img class="ok" src="assets/p9-step-done.svg" alt="" /><img class="no" src="assets/p10-step-alert.svg" alt="" /></span><span class="lb">두 손</span><span class="mt">확인 중</span></li>
-        <li class="sp-step p10-step"><span class="dot"><span>2</span><img class="ok" src="assets/p9-step-done.svg" alt="" /><img class="no" src="assets/p10-step-alert.svg" alt="" /></span><span class="lb">모니터</span><span class="mt">확인 중</span></li>
-        <li class="sp-step p10-step"><span class="dot"><span>3</span><img class="ok" src="assets/p9-step-done.svg" alt="" /><img class="no" src="assets/p10-step-alert.svg" alt="" /></span><span class="lb">모니터 전체</span><span class="mt">확인 중</span></li>
-        <li class="sp-step p10-step"><span class="dot"><span>4</span><img class="ok" src="assets/p9-step-done.svg" alt="" /><img class="no" src="assets/p10-step-alert.svg" alt="" /></span><span class="lb">키보드와 마우스</span><span class="mt">확인 중</span></li>
-      </ol>
-      <div class="sp-actions" data-rise="4">
-        <button class="btn primary" type="button" id="p10ok" data-go="r4" disabled>각도 확인</button>
-        <button class="btn link p10-link" type="button" data-go="r4a">이대로 확인 요청<img src="assets/p10-chevron.svg" alt="" /></button>
+  <div class="fg-wrap">
+    <div class="fg-stage wide" data-rise="1">
+      <svg class="fg-ring" viewBox="0 0 720 405" aria-hidden="true"><rect class="tr" x="3" y="3" width="714" height="399" rx="27" /><rect class="pg" x="3" y="3" width="714" height="399" rx="27" pathLength="100" /></svg>
+      <div class="fg-cam">
+        <img class="ph p10-shift" id="p10Img" src="assets/p10-live.jpg" alt="측면 휴대폰 실시간 화면: 키보드에 손을 올린 응시자와 모니터" />
+        <div class="p10-cut" id="p10Cut"><span>모니터 위쪽이 잘려요</span></div>
       </div>
+      <span class="fg-count" hidden></span>
+      <span class="fg-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <span class="fg-rec"><i></i>휴대폰 화면</span>
     </div>
-    <div class="sp-panel" data-rise="3">
-      <div class="p10-live">
-        <img class="ph" src="assets/p10-live.jpg" alt="측면 휴대폰 실시간 화면: 키보드에 손을 올린 응시자와 모니터" />
-        <span class="sp-rec"><img src="assets/p8-livedot.svg" alt="" />녹화 중</span>
-      </div>
-      <div class="p10-place">
-        <b>이렇게 놓으면 한 화면에 다 보여요</b>
-        <img src="assets/p10-placement.jpg" alt="모니터 옆쪽 뒤에 휴대폰을 세워 둔 예시" />
-        <p>자리에 앉아 두 손을 키보드와 마우스에 올린 채로 맞춰요. <br />옆쪽 뒤에서 비스듬히 비추면 모두 담겨요.</p>
-      </div>
-      <div class="sp-status p10-status wait" id="p10st" role="status"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>휴대폰 화면을 확인하고 있어요</span></div>
+    <div class="fg-text" data-rise="2" aria-live="polite">
+      <h1 class="fg-t" id="p10t">휴대폰 화면을<br />확인하고 있어요</h1>
+      <p class="fg-s">자리에 앉아 두 손을 키보드와 마우스에 올려 주세요.</p>
+    </div>
+    <ol class="fg-chips" data-rise="2"><li>두 손</li><li>모니터</li><li>모니터 전체</li><li>키보드와 마우스</li></ol>
+    <div class="fg-act" data-rise="3">
+      <button class="btn link" type="button" id="p10Req" data-go="r4a" hidden>이대로 확인 요청<img src="assets/p10-chevron.svg" alt="" /></button>
+      <button class="btn primary" type="button" id="p10ok" data-go="r4" hidden>다음</button>
     </div>
   </div>
 </section>
@@ -2429,11 +2356,11 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
     <div class="r4-hero">
       <div class="symbol" data-kind="check" data-loop="once" style="--size:144px"><img src="assets/symbol-check.png?v=blue" alt="" /></div>
       <h1 id="r4t" data-rise="1">준비가 끝났어요</h1>
-      <p data-rise="2">응시를 시작하면 화면과 카메라, 휴대폰을 녹화해요.</p>
+      <p data-rise="2">응시를 시작하면 PC 화면과 정면 카메라, 측면 휴대폰 영상을 함께 녹화해요.</p>
       <button class="btn primary" type="button" data-rise="3" data-go="ex01">응시 시작하기</button>
     </div>
     <section class="r4-card" data-rise="4" aria-labelledby="r4ct">
-      <div class="r4-head"><h2 id="r4ct">확인 결과</h2><span class="badge ok">모두 통과</span></div>
+      <div class="r4-head"><h2 id="r4ct">확인 결과</h2><span class="badge ok">확인 완료</span></div>
       <dl class="r4-stats">
         <div><dt>확인 단계 통과</dt><dd><b>15</b><small>/ 15</small></dd></div>
         <div><dt>모니터</dt><dd><b>1</b><small>대</small></dd></div>
@@ -2617,7 +2544,7 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
     <div class="t">
       <h1 id="ex07t" data-rise="1">응시가 끝났어요</h1>
       <p data-rise="2">수고하셨어요.<br />보호 프로그램, 화면 공유, 카메라가 모두 꺼졌어요.</p>
-      <button class="btn primary" type="button" data-rise="3" data-toast="응시 창을 닫아요(데모 끝)">완료</button>
+      <button class="btn primary" type="button" data-rise="3" data-toast="응시 창을 닫아요(데모 끝)">응시 완료</button>
     </div>
   </div>
 </section>
@@ -2628,7 +2555,7 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
     <div class="symbol" data-kind="alert" style="--size:146px"><img src="assets/ex-alert.png" alt="" /></div>
     <div class="t">
       <h1 id="ex08t" data-rise="1">이 창에서는 응시할 수 없어요</h1>
-      <p data-rise="2">보호 프로그램이 연 크롬 창에서만 응시할 수 있어요.<br />그 창이 닫혔다면 보호 프로그램을 다시 실행해 주세요.</p>
+      <p data-rise="2">응시는 보호 프로그램이 열어 준 크롬 창에서만 할 수 있어요.<br />창을 닫았다면 보호 프로그램을 다시 실행해 주세요.</p>
       <button class="btn primary" type="button" data-rise="3" id="ex08home">처음 화면으로</button>
     </div>
   </div>
@@ -2648,32 +2575,71 @@ body:has(.screen.ex.on) .top{visibility:hidden} /* main이 z-index 2 묶음이�
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="symbol.js?v=20261215-blue"></script>
 <script>
-/* ===== 배경 점 띠: 왼쪽 아래 → 오른쪽 위로 천천히 흐름. 마우스를 따라 살짝 움직이고, 화면이 바뀌면 잠깐 빨라진다 ===== */
+/* ===== 배경 점 (sequencehq.com 톤) =====
+   - 오른쪽 위로 비스듬히 올라가는 촘촘한 점 띠(남보라 → 파랑, 고운 점)와 왼쪽 아래에 성기게 흩어진 큰 보라 점.
+   - 띠의 점은 오른쪽 위로 천천히 흐르고, 마우스 가까이 오면 비켜나며 밝아진다.
+   - 단계 이름 표식(PC 확인 · 본인 확인 · 휴대폰 연결)이 띠를 따라 천천히 떠다니고, 지나가는 자리의 점이 밝아진다.
+   - 화면이 바뀌면 점이 한 번 반짝인다. 동작 줄이기 설정이면 멈춘 그림만 그린다. */
 const BgField=(()=>{
-  const cv=document.getElementById('field'), ctx=cv.getContext('2d'); let W=0,H=0,dpr=1, pts=[], cols=['#3B5BDB','#B9C6F4'], last=0, boost=0, mx=0, my=0, px=0, py=0;
+  const cv=document.getElementById('field'), ctx=cv.getContext('2d'); let W=0,H=0,dpr=1, pts=[], agents=[], last=0, boost=0, mx=-9999, my=-9999, born=0;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let seed=12345; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }; const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3;};
-  const make=()=>{ seed=12345; const n=Math.round(700*Math.min(1.4,(W*H)/(1440*900))); pts=[];
-    for(let i=0;i<n;i++) pts.push({t:Math.pow(rnd(),.7), off:gauss(), sp:.004+rnd()*.012, sz:rnd()<.85?1:1.5, a:.12+rnd()*.45, ph:rnd()*6.28, c:rnd()<.6?0:1, w:.4+rnd()*.8});
-    for(let i=0;i<120;i++) pts.push({t:rnd(), off:0, sp:.002+rnd()*.004, sz:1, a:.1+rnd()*.25, ph:rnd()*6.28, c:1, free:true, fy:.67+rnd()*.33, w:1}); };
-  const recolor=()=>{ const cs=getComputedStyle(document.documentElement); cols=[cs.getPropertyValue('--accent').trim(),cs.getPropertyValue('--accent-border').trim()]; };
-  const draw=(time)=>{ ctx.clearRect(0,0,W,H); const sx=W/1440, sy=H/900; px+=(mx-px)*.05; py+=(my-py)*.05;
-    for(const p of pts){ let x,y; const tw=.65+.35*Math.sin(time*.0012*p.w+p.ph);
-      if(p.free){ x=p.t*W; y=H*p.fy+Math.sin(time*.0004+p.ph)*6; }
-      else { const spread=(40+p.t*110); const off=p.off*spread+Math.sin(time*.0006+p.ph)*4; x=(p.t*1500-30)*sx+off*.35; y=(880-p.t*520)*sy+off; }
-      const depth=p.sz>1?1:.5; x+=px*depth; y+=py*depth;
+  let seed=20261221; const rnd=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }; const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3;};
+  const STOPS=[[0,[143,86,238]],[.45,[124,104,240]],[1,[70,132,240]]], NB=14, COLS=[];
+  for(let i=0;i<NB;i++){ const t=i/(NB-1); const k=t<STOPS[1][0]?0:1; const [t0,c0]=STOPS[k],[t1,c1]=STOPS[k+1], f=(t-t0)/(t1-t0); COLS.push(`rgb(${c0.map((v,j)=>Math.round(v+(c1[j]-v)*f)).join(',')})`); }
+  // 띠: 아래 가운데(0.40W, 1.04H) → 오른쪽 위(1.05W, 0.04H)
+  let P0, P1, D, N, L;
+  const band=(t,o)=>[P0[0]+D[0]*t+N[0]*o, P0[1]+D[1]*t+N[1]*o];
+  const make=()=>{ seed=20261221; const k=Math.min(1.6,(W*H)/(1440*900)); pts=[];
+    P0=[W*.40,H*1.04]; P1=[W*1.05,H*.04]; L=Math.hypot(P1[0]-P0[0],P1[1]-P0[1]); D=[(P1[0]-P0[0]),(P1[1]-P0[1])]; N=[-D[1]/L,D[0]/L];
+    // 1) 촘촘한 띠 (고운 점)
+    for(let i=0,n=Math.round(7200*k);i<n;i++){ const t=Math.pow(rnd(),.8); const g=gauss(); const o=g*W*.07*(.5+.7*t);
+      const near=Math.exp(-(g*g)/2.4);
+      pts.push({band:1,t,o,sp:.004+rnd()*.008,sz:rnd()<.86?1.1:1.7,a:(.35+rnd()*.55)*(.3+.7*near),ph:rnd()*6.283,w:.5+rnd(),ox:0,oy:0}); }
+    // 2) 왼쪽 아래 큰 보라 점 (성김)
+    for(let i=0,n=Math.round(520*k);i<n;i++){ const x=W*Math.pow(rnd(),1.35)*.62; const y=H*(1-Math.pow(rnd(),1.25)*.78);
+      pts.push({band:0,x,y,sz:rnd()<.55?2:2.8,a:.35+rnd()*.5,ph:rnd()*6.283,w:.4+rnd()*.8,ox:0,oy:0,b:Math.min(5,Math.round(x/W*8))}); }
+    // 3) 띠 바깥에 흩어진 고운 점
+    for(let i=0,n=Math.round(700*k);i<n;i++){ const x=rnd()*W, y=H*(.15+rnd()*.85);
+      pts.push({band:0,x,y,sz:1.2,a:.18+rnd()*.3,ph:rnd()*6.283,w:.5+rnd(),ox:0,oy:0,b:Math.min(NB-1,Math.round(x/W*(NB-1)))}); }
+    agents=[{label:'PC 확인',t:.30,o:-W*.03,sp:.010},{label:'본인 확인',t:.58,o:W*.05,sp:.008},{label:'휴대폰 연결',t:.86,o:-W*.05,sp:.009}];
+  };
+  const font='500 12px Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
+  const drawAgent=(x,y,label,alpha)=>{ ctx.globalAlpha=alpha; ctx.font=font; const tw=ctx.measureText(label).width, pw=tw+20, ph=22, lx=x-pw/2, ly=y-34;
+    ctx.fillStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.roundRect(lx,ly,pw,ph,11); ctx.fill();
+    ctx.strokeStyle='rgba(124,104,240,.18)'; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='#6B6F80'; ctx.textBaseline='middle'; ctx.textAlign='center'; ctx.fillText(label,x,ly+ph/2+.5);
+    ctx.strokeStyle='rgba(124,104,240,.75)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(x,y,5,0,6.283); ctx.stroke();
+    ctx.fillStyle='rgba(124,104,240,.9)'; ctx.beginPath(); ctx.arc(x,y,1.8,0,6.283); ctx.fill(); };
+  const draw=(time,dt=0)=>{ ctx.clearRect(0,0,W,H); const R=170, R2=R*R, intro=reduce?1:Math.min(1,(time-born)/1600); let cb=-1;
+    const ag=agents.map(a=>{ if(!reduce){ a.t+=a.sp*dt; if(a.t>1.02) a.t=-.02; } const [x,y]=band(a.t,a.o+Math.sin(time*.0005+a.t*9)*W*.01); return {x,y,a}; });
+    for(const p of pts){ let bx,by,b;
+      if(p.band){ if(!reduce){ p.t+=p.sp*dt*(1+boost*2); if(p.t>1) p.t-=1; } [bx,by]=band(p.t,p.o); b=Math.min(NB-1,Math.max(0,Math.round(bx/W*(NB-1)))); }
+      else { bx=p.x; by=p.y; b=p.b; }
+      const wx=Math.sin(time*.0005*p.w+p.ph)*2.5, wy=Math.cos(time*.0004*p.w+p.ph)*2;
+      let tx=0, ty=0, lit=0; const dx=bx-mx, dy=by-my, d2=dx*dx+dy*dy;
+      if(d2<R2){ const d=Math.sqrt(d2)||1, kk=(1-d/R); tx=dx/d*kk*kk*48; ty=dy/d*kk*kk*48; lit=kk; }
+      for(const g of ag){ const ex=bx-g.x, ey=by-g.y, e2=ex*ex+ey*ey; if(e2<8100) lit=Math.max(lit,(1-Math.sqrt(e2)/90)*.9); }
+      p.ox+=(tx-p.ox)*.09; p.oy+=(ty-p.oy)*.09;
+      const x=bx+wx+p.ox, y=by+wy+p.oy;
       if(x<-4||x>W+4||y<-4||y>H+4) continue;
-      const edge=Math.min(1,p.t*8,(1-p.t)*8);
-      ctx.globalAlpha=Math.max(0,p.a*(p.free?1:(.4+p.t))*tw*edge*(1+boost*.8)); ctx.fillStyle=cols[p.c];
-      ctx.beginPath(); ctx.arc(x,y,p.sz*(1+boost*.4),0,6.283); ctx.fill(); }
+      const rise=Math.min(1,Math.max(0,intro*1.8-(1-y/H)*.8));
+      const tw=.72+.28*Math.sin(time*.0011*p.w+p.ph);
+      const fade=p.band?Math.min(1,p.t*6,(1-p.t)*10):1;
+      ctx.globalAlpha=Math.min(1,p.a*tw*rise*fade*(1+lit*1.3+boost*.6));
+      if(b!==cb){ cb=b; ctx.fillStyle=COLS[b]; }
+      const s=p.sz*(1+lit*.6); ctx.fillRect(x-s/2,y-s/2,s,s); }
+    for(const g of ag){ if(g.x<-60||g.x>W+60||g.y<120||g.y>H-40) continue; /* 위 머리띠 · 아래 가장자리에는 표식을 숨긴다 */ const cx=Math.abs(g.x-W/2)/W; const clear=Math.min(1,Math.max(0,(cx-.2)/.06)); /* 가운데 내용 칸(폭 40%) 위로는 표식을 숨긴다 */
+      if(clear>0) drawAgent(g.x,g.y,g.a.label,.92*intro*clear*Math.min(1,g.a.t*8,(1-g.a.t)*8)); }
     ctx.globalAlpha=1; };
-  const resize=()=>{ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); make(); recolor(); draw(0); };
-  const api={running:!reduce, recolor, loop(){ last=performance.now(); const f=(now)=>{ if(!api.running) return; const dt=Math.min(.05,(now-last)/1000); last=now; for(const p of pts){ p.t+=p.sp*dt*(1+boost*3); if(p.t>1) p.t-=1; } boost*=.96; draw(now); requestAnimationFrame(f); }; requestAnimationFrame(f); },
+  const resize=()=>{ dpr=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); make(); draw(performance.now()); };
+  const api={running:!reduce, recolor(){}, loop(){ last=performance.now(); born=last; const f=(now)=>{ if(!api.running) return; const dt=Math.min(.05,(now-last)/1000); last=now; boost*=.95; draw(now,dt); requestAnimationFrame(f); }; requestAnimationFrame(f); },
     burst(){ boost=1; } };
   addEventListener('resize',()=>{clearTimeout(api._r);api._r=setTimeout(resize,150);});
-  addEventListener('pointermove',e=>{ mx=(e.clientX/innerWidth-.5)*-14; my=(e.clientY/innerHeight-.5)*-10; },{passive:true});
-  resize(); document.fonts&&document.fonts.ready.then(recolor);
-  if(api.running) api.loop();
+  addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; },{passive:true});
+  document.addEventListener('pointerleave',()=>{ mx=my=-9999; });
+  resize();
+  if(api.running) api.loop(); else draw(1e9);
+  document.fonts&&document.fonts.ready.then(()=>{ if(!api.running) draw(1e9); });
   return api; })();
 </script>
 <script>
@@ -3195,100 +3161,127 @@ const App = (() => {
 </script>
 <script>/* 05-face.html */
 
-(() => {
-  // 진행 링: 들어올 때 0에서 data-to 까지 채운다. 캡처(,shot)에서는 피그마 정지 상태(data-shot)로 두고 자동 이동을 멈춘다.
+/* 전체 화면 가이드 공용 함수 — 07·09 화면도 쓴다 */
+window.FG = (() => {
+  const q = (el, s) => el.querySelector(s);
   const shot = () => document.documentElement.classList.contains('shot');
-  function fill(el) {
-    el.querySelectorAll('.fa-ring').forEach(r => {
-      const pg = r.querySelector('.pg'), to = shot() && r.dataset.shot ? +r.dataset.shot : +r.dataset.to;
-      r.style.setProperty('--dur', (shot() ? 1 : +r.dataset.dur) + 'ms');
-      pg.style.transition = 'none'; pg.style.strokeDashoffset = 100;
-      pg.getBoundingClientRect();
-      pg.style.transition = '';
-      requestAnimationFrame(() => requestAnimationFrame(() => { pg.style.strokeDashoffset = 100 - to; }));
+  // 제목·설명 바꾸기 (바뀔 때 살짝 떠오름)
+  function text(el, t, s) {
+    const box = q(el, '.fg-text'), h = q(box, '.fg-t'), p = q(box, '.fg-s');
+    h.innerHTML = t; if (p) { p.innerHTML = s || ''; p.hidden = !s; }
+    box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
+  }
+  // 단계 칩: cur 앞은 완료, cur는 지금, warn이면 주황
+  function chips(el, cur, warn) {
+    el.querySelectorAll('.fg-chips li').forEach((li, i) => { li.className = i < cur ? 'done' : i === cur ? (warn ? 'warn' : 'cur') : ''; });
+  }
+  // 진행 링: ms 없이 부르면 바로 그 값, ms가 있으면 그 시간 동안 채움
+  function ring(el, pct, ms, tone) {
+    const r = q(el, '.fg-ring'), pg = q(r, '.pg');
+    r.classList.toggle('ok', tone === 'ok'); r.classList.toggle('warn', tone === 'warn');
+    if (!pg) return;
+    if (!ms) { pg.style.transition = 'none'; pg.style.strokeDashoffset = 100 - pct; pg.getBoundingClientRect(); pg.style.transition = ''; return; }
+    pg.getBoundingClientRect();
+    pg.style.transition = `stroke-dashoffset ${ms}ms linear, stroke .4s`;
+    pg.style.strokeDashoffset = 100 - pct;
+  }
+  function flash(el) { const f = q(el, '.fg-flash'); if (!f) return; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+  function done(el, on) { q(el, '.fg-stage').classList.toggle('done', on !== false); }
+  function count(el, n) {
+    const c = q(el, '.fg-count'); if (!c) return;
+    c.hidden = !n; c.textContent = n || '';
+    if (n) { c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); }
+  }
+  // [[지연ms, 할 일], ...] 을 차례로 (화면을 나가면 App.later가 취소)
+  function seq(list) { let t = 0; list.forEach(([dt, fn]) => { t += dt; App.later(fn, t); }); }
+  return { q, shot, text, chips, ring, flash, done, count, seq };
+})();
+
+(() => {
+  const { shot, text, chips, ring, flash, done, seq } = FG;
+  const $ = id => document.getElementById(id);
+
+  /* fa1: 카메라가 켜지는 동안 링이 한 바퀴 → 정면 */
+  App.on('fa1', el => {
+    ring(el, 0);
+    if (shot()) { ring(el, 32); return; }
+    ring(el, 100, 1600);
+    App.later(() => App.go('fa2'), 1800);
+  });
+
+  /* 얼굴·귀 한 장: 링이 3초 동안 차면 찍힘 → 체크 → 다음 화면 */
+  function capture(id, t, s, chipIdx, doneT, next, shotPct) {
+    App.on(id, el => {
+      done(el, false); ring(el, 0); chips(el, chipIdx); text(el, t, s);
+      if (shot()) { ring(el, shotPct); return; }
+      seq([
+        [300, () => ring(el, 100, 3000)],
+        [3000, () => { flash(el); ring(el, 100, 0, 'ok'); done(el); chips(el, chipIdx + 1); text(el, doneT, ''); }],
+        [1100, () => App.go(next)],
+      ]);
     });
   }
-  const auto = (id, next, ms) => App.on(id, el => { fill(el); if (!shot() && next) App.later(() => App.go(next), ms); });
-  auto('fa0'); auto('fa1', 'fa2', 1600); auto('fa2'); auto('fa3'); auto('fa3r'); auto('fa4');
+  capture('fa2', '정면을 봐 주세요', '얼굴을 원 안에 두면 자동으로 찍어요.', 0, '정면을 찍었어요', 'fa3', 68);
+  capture('fa3', '오른쪽으로 천천히<br />고개를 돌려 주세요', '왼쪽 귀가 보이면 자동으로 찍어요.', 1, '왼쪽 귀를 찍었어요', 'fa3r', 40);
+  capture('fa3r', '왼쪽으로 천천히<br />고개를 돌려 주세요', '오른쪽 귀가 보이면 자동으로 찍어요.', 2, '오른쪽 귀를 찍었어요', 'fa4', 40);
 })();
 </script>
 <script>/* 07-glasses-wrist.html */
 
 (() => {
-  const CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  // 단계 목록 그리기: state = 'cur' | 'done' | ''
-  function drawSteps(box, items) {
-    box.innerHTML = items.map(([lb, st, mt], i) =>
-      `<li class="gw-step ${st}"><span class="dot">${st === 'done' ? CHECK : i + 1}</span><span class="lb">${lb}</span>${mt ? `<span class="mt">${mt}</span>` : ''}</li>`).join('');
-  }
-  function flash(el) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
-  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
   /* P5 — [안경을 써요] → p6, [안경을 쓰지 않아요] → p7 */
   document.getElementById('p5Next').addEventListener('click', () => {
     const v = document.querySelector('input[name="p5g"]:checked');
     App.go(v && v.value === 'yes' ? 'p6' : 'p7');
   });
 
-  /* P6 — 여섯 방향을 한 장씩 찍는 데모 */
+  const { shot, text, chips, ring, flash, done, seq } = FG;
+  const $ = id => document.getElementById(id);
+
+  /* P6 — [찍기 시작] → 한 방향씩: 지시 → 링 1.6초 → 찍힘(칩 초록) → 다음 방향. 여섯 개 다 찍으면 [다음] */
   const P6 = [
-    ['테 바깥쪽 (앞)', '렌즈 바깥쪽(앞)이 카메라를 보게'],
-    ['테 안쪽 (뒤)', '렌즈 안쪽(뒤)이 카메라를 보게'],
-    ['왼쪽 다리', '왼쪽 다리가 카메라를 보게'],
-    ['오른쪽 다리', '오른쪽 다리가 카메라를 보게'],
-    ['위', '안경 위쪽이 카메라를 보게'],
-    ['아래', '안경 아래쪽이 카메라를 보게'],
+    ['안경 앞쪽을<br />카메라에 보여 주세요', '렌즈 바깥쪽이 카메라를 보게 들어요.'],
+    ['안경을 뒤집어<br />안쪽을 보여 주세요', '렌즈 안쪽이 카메라를 보게 들어요.'],
+    ['왼쪽 다리가<br />카메라를 보게 돌려 주세요', '안경을 옆으로 돌려 다리 바깥쪽이 보이게 해요.'],
+    ['오른쪽 다리가<br />카메라를 보게 돌려 주세요', '반대로 돌려 오른쪽 다리 바깥쪽이 보이게 해요.'],
+    ['안경 위쪽이<br />카메라를 보게 들어 주세요', '테 윗부분이 점선 안에 들어오게 해요.'],
+    ['안경 아래쪽이<br />카메라를 보게 들어 주세요', '코받침이 보이게 아래쪽을 비춰요.'],
   ];
-  App.on('p6', () => {
-    const box = document.getElementById('p6Steps'), chip = document.getElementById('p6Chip');
-    const guide = document.getElementById('p6Guide'), fl = document.getElementById('p6Flash'), btns = document.getElementById('p6Btns');
-    btns.hidden = true; btns.classList.remove('show');
-    const render = n => drawSteps(box, P6.map(([lb], i) => [lb, i < n ? 'done' : i === n ? 'cur' : '', i < n ? '찍었어요' : i === n ? '찍는 중' : '']));
-    const step = n => {
-      render(n);
-      if (n >= P6.length) { chip.textContent = '여섯 방향을 모두 찍었어요'; btns.hidden = false; btns.classList.add('show'); return; }
-      chip.textContent = P6[n][1];
-      App.later(() => { guide.classList.add('snap'); flash(fl); }, 1500);
-      App.later(() => { guide.classList.remove('snap'); step(n + 1); }, 1900);
+  App.on('p6', el => {
+    done(el, false); ring(el, 0); chips(el, -1); $('p6Box').classList.remove('snap');
+    $('p6Go').hidden = false; $('p6Next').hidden = true;
+    text(el, '안경을 벗어 손에 들어 주세요', '여섯 방향을 한 번씩 찍어요. 점선 안에 맞추면 자동으로 찍혀요.');
+    if (shot()) { $('p6Go').hidden = true; chips(el, 0); text(el, P6[0][0], P6[0][1]); ring(el, 55); }
+  });
+  $('p6Go').addEventListener('click', () => {
+    const el = $('p6'); $('p6Go').hidden = true;
+    const one = n => {
+      if (n >= P6.length) {
+        ring(el, 100, 0, 'ok'); done(el); chips(el, P6.length);
+        text(el, '안경을 모두 찍었어요', '다음은 손목을 확인해요.'); $('p6Next').hidden = false; return;
+      }
+      chips(el, n); text(el, P6[n][0], P6[n][1]); ring(el, 0); $('p6Box').classList.remove('snap');
+      seq([
+        [250, () => ring(el, 100, 1600)],
+        [1600, () => { $('p6Box').classList.add('snap'); flash(el); ring(el, 100, 0, 'ok'); }],
+        [600, () => { ring(el, 0); one(n + 1); }],
+      ]);
     };
-    step(0);
+    one(0);
   });
 
-  /* P7 — 왼쪽 손목 맞음 → 오른쪽 맞음 → 자동 촬영 → 확인 → h1. 30초가 지나면 [사진 찍기] */
-  App.on('p7', () => {
-    const box = document.getElementById('p7Steps'), btns = document.getElementById('p7Btns');
-    const dl = document.getElementById('p7DotL'), dr = document.getElementById('p7DotR');
-    const ll = document.getElementById('p7LabL'), lr = document.getElementById('p7LabR');
-    const stM = document.getElementById('p7StM'), stT = document.getElementById('p7StT');
-    const psT = document.getElementById('p7PsT'), psD = document.getElementById('p7PsD'), psM = document.getElementById('p7PsM');
-    const L = ['두 손목을 점에 맞추기', '자동 촬영', '확인'];
-    const set = (cur, meta) => drawSteps(box, L.map((lb, i) => [lb, i < cur ? 'done' : i === cur ? 'cur' : '', i === cur ? meta : '']));
-    [dl, dr, ll, lr].forEach(e => e.classList.remove('ok'));
-    btns.hidden = true; btns.classList.remove('show');
-    stT.textContent = '두 손목을 화면의 점에 맞춰 주세요'; stM.textContent = '';
-    psT.textContent = '30초가 지나면 직접 찍을 수 있어요'; psD.hidden = false; psM.hidden = false;
-    set(0, '맞추는 중');
-    let left = 30, done = false;
-    psM.textContent = fmt(left);
-    const tick = () => {
-      if (done) return;
-      left -= 1; psM.textContent = fmt(Math.max(0, left));
-      if (left <= 0) { psT.textContent = '직접 찍을 수 있어요'; psD.hidden = true; psM.hidden = true; btns.hidden = false; btns.classList.add('show'); return; }
-      App.later(tick, 1000);
-    };
-    App.later(tick, 1000);
-    const shoot = () => {
-      if (done) return; done = true;
-      btns.hidden = true;
-      set(1, '찍는 중'); stT.textContent = '그대로 잠시 멈춰 주세요'; stM.textContent = '두 손목 맞음';
-      App.later(() => flash(document.getElementById('p7Flash')), 900);
-      App.later(() => { set(2, '확인 중'); stT.textContent = '찍은 사진을 확인하고 있어요'; }, 1300);
-      App.later(() => { set(3); stT.textContent = '손목을 확인했어요'; stM.textContent = '완료'; }, 2600);
-      App.later(() => App.go('h1'), 3600);
-    };
-    document.getElementById('p7Shot').onclick = shoot;
-    App.later(() => { dl.classList.add('ok'); ll.classList.add('ok'); stM.textContent = '왼쪽 맞음'; }, 2000);
-    App.later(() => { dr.classList.add('ok'); lr.classList.add('ok'); shoot(); }, 8000);
+  /* P7 — 왼쪽 손목 맞음 → 오른쪽 손목 맞음 → 그대로 멈춤(링) → 찍힘 → [다음] */
+  App.on('p7', el => {
+    const L = $('p7DotL'), R = $('p7DotR');
+    done(el, false); ring(el, 0); chips(el, 0); $('p7Next').hidden = true;
+    L.className = 'p7-dot now'; R.className = 'p7-dot';
+    text(el, '왼쪽 손목을<br />점에 맞춰 주세요', '소매를 걷고, 시계나 팔찌는 풀어 주세요.');
+    if (shot()) return;
+    seq([
+      [2200, () => { L.className = 'p7-dot ok'; R.className = 'p7-dot now'; chips(el, 1); text(el, '오른쪽 손목도<br />점에 맞춰 주세요', '왼쪽 손목은 그대로 두세요.'); }],
+      [2200, () => { R.className = 'p7-dot ok'; chips(el, 2); text(el, '그대로 잠시<br />멈춰 주세요', '두 손목을 함께 찍어요.'); ring(el, 100, 1500); }],
+      [1600, () => { flash(el); ring(el, 100, 0, 'ok'); done(el); chips(el, 3); text(el, '손목을 확인했어요', '다음은 휴대폰을 연결해요.'); $('p7Next').hidden = false; }],
+    ]);
   });
 })();
 </script>
@@ -3359,87 +3352,100 @@ const App = (() => {
 <script>/* 09-space.html */
 
 (() => {
-  /* P8: 측정은 휴대폰 앱에서. 응답이 없으면 넘어감(실제 30초, 데모 4초) */
-  App.on('p8', () => App.later(() => App.go('p9'), 4000));
+  const { q, shot, text, chips, ring, flash, done, count, seq } = FG;
+  const $ = id => document.getElementById(id);
 
-  /* P9 1부: [촬영 시작] → 360° 진행 → 2부 */
-  const p9 = document.getElementById('p9');
-  const reset9 = () => {
-    p9.classList.remove('p9-shooting');
-    const st = p9.querySelectorAll('.sp-step');
-    st.forEach((s, i) => s.className = 'sp-step' + (i === 0 ? ' cur' : ''));
-    const bar = p9.querySelector('#p9s1 .bar i'); bar.style.transition = 'none'; bar.style.transform = '';
-    p9.querySelector('#p9s1').classList.add('on');
-    document.getElementById('p9deg').textContent = '360°';
-    document.getElementById('p9go').disabled = false;
-  };
-  App.on('p9', reset9);
-  document.getElementById('p9go').addEventListener('click', e => {
-    const btn = e.currentTarget; btn.disabled = true;
-    const st = p9.querySelectorAll('.sp-step');
-    st[0].className = 'sp-step done'; st[1].className = 'sp-step cur';
-    p9.classList.add('p9-shooting');
-    const seg = p9.querySelector('#p9s1'), bar = seg.querySelector('.bar i');
-    seg.classList.remove('on'); bar.style.transition = 'none'; bar.style.transform = 'scaleX(0)';
-    bar.getBoundingClientRect();
-    const DUR = 4200;
-    bar.style.transition = `transform ${DUR}ms linear`; bar.style.transform = 'scaleX(1)';
-    const deg = document.getElementById('p9deg'), t0 = performance.now();
+  /* P8 — [확인 시작] → 멀리 들기 · 왼쪽 귀 · 오른쪽 귀 각 3초(링 + 3·2·1) → 마침 */
+  const P8 = [
+    ['휴대폰을 몸에서<br />멀리 들어 주세요', '기준값을 재요. 3초만 그대로 있어 주세요.'],
+    ['휴대폰 윗부분을<br />왼쪽 귀에 대 주세요', '귀에 바짝 대고 3초 기다려 주세요.'],
+    ['휴대폰 윗부분을<br />오른쪽 귀에 대 주세요', '귀에 바짝 대고 3초 기다려 주세요.'],
+  ];
+  App.on('p8', el => {
+    done(el, false); ring(el, 0); chips(el, -1); count(el, 0);
+    $('p8Go').hidden = false; $('p8Next').hidden = true;
+    text(el, '휴대폰을 거치대에서<br />손에 들어 주세요', '휴대폰을 양쪽 귀에 대어 이어폰이 없는지 확인해요. 휴대폰 화면에도 같은 안내가 나와요.');
+    if (shot()) { $('p8Go').hidden = true; chips(el, 1); text(el, P8[1][0], P8[1][1]); ring(el, 34); count(el, 2); }
+  });
+  $('p8Go').addEventListener('click', () => {
+    const el = $('p8'); $('p8Go').hidden = true;
+    const one = n => {
+      if (n >= P8.length) {
+        count(el, 0); ring(el, 100, 0, 'ok'); done(el); chips(el, 3);
+        text(el, '귀 근처 확인을 마쳤어요', '다음은 휴대폰으로 방을 찍어요.'); $('p8Next').hidden = false; return;
+      }
+      chips(el, n); text(el, P8[n][0], P8[n][1]); ring(el, 0); count(el, 0);
+      seq([
+        [1400, () => { count(el, 3); ring(el, 100, 3000); }],
+        [1000, () => count(el, 2)],
+        [1000, () => count(el, 1)],
+        [1000, () => { count(el, 0); ring(el, 100, 0, 'ok'); }],
+        [700, () => one(n + 1)],
+      ]);
+    };
+    one(0);
+  });
+
+  /* P9 1부 — [촬영 시작] → 링이 도는 각도만큼 참(0→360°) → 2부 */
+  App.on('p9', el => {
+    done(el, false); ring(el, 0); chips(el, -1); $('p9deg').hidden = true; $('p9go').hidden = false;
+    text(el, '휴대폰을 들고<br />자리에서 일어나 주세요', '방을 한 바퀴 찍고, 천장과 바닥도 찍어요.');
+    if (shot()) { $('p9go').hidden = true; chips(el, 0); text(el, '휴대폰을 세로로 들고<br />제자리에서 한 바퀴 돌아 주세요', '너무 빠르거나 높이가 바뀌면 휴대폰이 알려 줘요.'); ring(el, 36); $('p9deg').hidden = false; $('p9deg').firstChild.textContent = '128°'; }
+  });
+  $('p9go').addEventListener('click', () => {
+    const el = $('p9'), deg = $('p9deg'), DUR = 4500;
+    $('p9go').hidden = true; chips(el, 0);
+    text(el, '휴대폰을 세로로 들고<br />제자리에서 한 바퀴 돌아 주세요', '너무 빠르거나 높이가 바뀌면 휴대폰이 알려 줘요.');
+    deg.hidden = false; deg.firstChild.textContent = '0°';
+    ring(el, 100, DUR);
+    const t0 = performance.now();
     const tick = () => {
       if (App.current !== 'p9') return;
       const k = Math.min(1, (performance.now() - t0) / DUR);
-      deg.textContent = Math.round(k * 360) + '°';
+      deg.firstChild.textContent = Math.round(k * 360) + '°';
       if (k < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    App.later(() => { st[1].className = 'sp-step done'; }, DUR);
-    App.later(() => App.go('p9b'), DUR + 600);
+    seq([
+      [DUR, () => { ring(el, 100, 0, 'ok'); chips(el, 1); text(el, '한 바퀴 다 찍었어요', '이제 천장과 바닥을 찍어요.'); }],
+      [1300, () => App.go('p9b')],
+    ]);
   });
 
-  /* P9 2부: [촬영 시작] → 천장·바닥 찍기 → 거치대에 세우기 → P10 */
-  const p9b = document.getElementById('p9b');
-  App.on('p9b', () => {
-    const st = p9b.querySelectorAll('.sp-step');
-    ['done', 'done', 'cur', ''].forEach((c, i) => st[i].className = 'sp-step ' + c);
-    document.getElementById('p9bgo').disabled = false;
-  });
-  document.getElementById('p9bgo').addEventListener('click', e => {
-    e.currentTarget.disabled = true;
-    const st = p9b.querySelectorAll('.sp-step');
-    App.later(() => { st[2].className = 'sp-step done'; st[3].className = 'sp-step cur'; }, 1600);
-    App.later(() => { st[3].className = 'sp-step done'; }, 2800);
-    App.later(() => App.go('p10'), 3400);
+  /* P9 2부 — 천장(QR 비추며) → 바닥 → 휴대폰 다시 세우기 → P10 */
+  App.on('p9b', el => {
+    const qr = $('p9bQr'), pl = $('p9bPlace'), up = $('p9bUp'), dn = $('p9bDown');
+    done(el, false); ring(el, 0); qr.style.opacity = 1; pl.style.opacity = 0; up.classList.add('on'); dn.classList.remove('on');
+    chips(el, 1); text(el, '이 QR을 비춘 채로<br />천장을 찍어 주세요', '휴대폰을 위로 천천히 기울여요.');
+    if (shot()) { ring(el, 60); return; }
+    seq([
+      [300, () => ring(el, 100, 2400)],
+      [2400, () => { ring(el, 100, 0, 'ok'); up.classList.remove('on'); }],
+      [500, () => { ring(el, 0); chips(el, 2); dn.classList.add('on'); text(el, '이번에는 QR을 비춘 채로<br />바닥을 찍어 주세요', '휴대폰을 아래로 천천히 기울여요.'); }],
+      [300, () => ring(el, 100, 2400)],
+      [2400, () => { ring(el, 100, 0, 'ok'); dn.classList.remove('on'); }],
+      [500, () => { ring(el, 0); chips(el, 3); qr.style.opacity = 0; pl.style.opacity = 1; text(el, '휴대폰을 다시<br />거치대에 세워 주세요', '세우면 자동으로 다음 단계로 넘어가요.'); }],
+      [2600, () => { ring(el, 100, 0, 'ok'); done(el); chips(el, 4); text(el, '방을 모두 찍었어요', '이제 휴대폰 각도를 맞춰요.'); }],
+      [1300, () => App.go('p10')],
+    ]);
   });
 
-  /* P10: 항목이 차례로 확인 → 모니터 위쪽 잘림(피그마 상태) → 맞추면 5초 고정 → 통과 */
-  const items = [...document.querySelectorAll('#p10list .p10-step')];
-  const st10 = document.getElementById('p10st'), ok10 = document.getElementById('p10ok');
-  const ICON = {
-    wait: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    bad: '<img src="assets/p10-alert.svg" alt="" />',
-    ok: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>'
-  };
-  const status = (tone, msg) => { st10.className = 'sp-status p10-status ' + tone; st10.innerHTML = ICON[tone] + '<span>' + msg + '</span>'; };
-  const set = (i, cls, meta) => { items[i].className = 'sp-step p10-step ' + cls; items[i].querySelector('.mt').textContent = meta; };
-  App.on('p10', () => {
-    items.forEach((_, i) => set(i, '', '확인 중'));
-    ok10.disabled = true;
-    status('wait', '휴대폰 화면을 확인하고 있어요');
-    App.later(() => set(0, 'ok', '보여요'), 700);
-    App.later(() => set(1, 'ok', '보여요'), 1200);
-    App.later(() => { set(2, 'bad', '위쪽이 잘려요'); status('bad', '모니터 위쪽이 잘려요. 휴대폰을 조금 뒤로 옮겨 주세요.'); }, 1700);
-    App.later(() => set(3, 'ok', '보여요'), 2200);
-    App.later(() => {
-      set(2, 'ok', '보여요');
-      let n = 5;
-      status('wait', `이대로 ${n}초만 그대로 두세요`);
-      const step = () => {
-        n -= 1;
-        if (n > 0) { status('wait', `이대로 ${n}초만 그대로 두세요`); App.later(step, 1000); }
-        else { status('ok', '각도 확인을 마쳤어요'); ok10.disabled = false; }
-      };
-      App.later(step, 1000);
-    }, 6500);
+  /* P10 — 항목을 하나씩 확인 → 잘린 곳이 있으면 그것 하나만 크게 알려 줌 → 맞추면 5초 고정(링) → 통과 */
+  App.on('p10', el => {
+    const cut = $('p10Cut'), img = $('p10Img');
+    done(el, false); ring(el, 0); chips(el, -1); count(el, 0);
+    cut.classList.remove('on'); img.classList.add('back'); $('p10Req').hidden = true; $('p10ok').hidden = true;
+    text(el, '휴대폰 화면을<br />확인하고 있어요', '자리에 앉아 두 손을 키보드와 마우스에 올려 주세요.');
+    if (shot()) { chips(el, 2, true); cut.classList.add('on'); ring(el, 50, 0, 'warn'); text(el, '모니터 위쪽이 잘려요', '휴대폰을 조금 뒤로 옮겨 주세요.'); $('p10Req').hidden = false; return; }
+    seq([
+      [700, () => chips(el, 1)],
+      [600, () => chips(el, 2)],
+      [600, () => { chips(el, 2, true); cut.classList.add('on'); ring(el, 50, 0, 'warn'); text(el, '모니터 위쪽이 잘려요', '휴대폰을 조금 뒤로 옮겨 주세요.'); $('p10Req').hidden = false; }],
+      [3600, () => { img.classList.remove('back'); cut.classList.remove('on'); }],
+      [1300, () => { chips(el, 4); $('p10Req').hidden = true; ring(el, 0); text(el, '좋아요, 이대로<br />5초만 그대로 두세요', '휴대폰이 흔들리지 않게 손을 떼 주세요.'); count(el, 5); ring(el, 100, 5000); }],
+      [1000, () => count(el, 4)], [1000, () => count(el, 3)], [1000, () => count(el, 2)], [1000, () => count(el, 1)],
+      [1000, () => { count(el, 0); ring(el, 100, 0, 'ok'); done(el); text(el, '휴대폰 각도를 맞췄어요', '응시 준비가 모두 끝났어요.'); $('p10ok').hidden = false; }],
+    ]);
   });
 })();
 </script>
